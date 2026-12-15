@@ -148,6 +148,10 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .topo-svg .t-port { fill: var(--accent); }
 .topo-svg .t-node { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.2; }
 .topo-svg .t-router { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.topo-svg .t-led { fill: var(--ok); }
+.topo-svg .pk-halo { opacity: .22; }
+.topo figcaption .st { float: right; font-style: normal; color: var(--faint); }
+.topo figcaption .st.on { color: var(--ok); }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -739,6 +743,190 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       else fallback();
     });
   });
+
+  // elav võrk: diagramm ehitub kerimisel üles, seejärel liiguvad paketid
+  var NS = 'http://www.w3.org/2000/svg';
+  var PK = { req: '#4fd6e8', rep: '#5fd39a', node: '#2a3856' };
+  var SPEED = 0.24; // viewBox-ühikut millisekundis
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var topos = [];
+  function num(el, a) { return +el.getAttribute(a); }
+  function all(root, s) { return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  function byRole(r, i) { return '[data-r="' + r + '"]' + (i === undefined ? '' : '[data-i="' + i + '"]'); }
+  function mk(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function role(el, r, i) { el.setAttribute('data-r', r); if (i !== undefined) el.setAttribute('data-i', i); }
+  function ends(l) { return [[num(l, 'x1'), num(l, 'y1')], [num(l, 'x2'), num(l, 'y2')]]; }
+  function len(el) {
+    if (el.tagName === 'line') return Math.hypot(num(el, 'x2') - num(el, 'x1'), num(el, 'y2') - num(el, 'y1'));
+    return 2 * (num(el, 'width') + num(el, 'height'));
+  }
+
+  // laia diagrammi osad saavad rollid asukoha järgi
+  function tagWide(svg) {
+    var router = svg.querySelector('.t-router'), bus = svg.querySelector('.t-bus');
+    var rx = num(router, 'x'), ry = num(router, 'y'), rw = num(router, 'width');
+    var cx = rx + rw / 2, rb = ry + num(router, 'height'), busY = num(bus, 'y1');
+    var wires = all(svg, '.t-wire'), texts = all(svg, 'text'), ports = all(svg, '.t-port');
+    texts.forEach(function (t) {
+      var y = num(t, 'y');
+      if (y < ry) role(t, 'up'); else if (y < rb) role(t, 'rtext'); else if (y < busY) role(t, 'btext');
+    });
+    wires.forEach(function (w) {
+      if (num(w, 'y2') <= ry + .5) role(w, 'uplink'); else if (num(w, 'y1') === rb) role(w, 'trunk');
+    });
+    role(router, 'router');
+    // siin jagatakse ruuteri keskelt kaheks, et see joonistuks keskelt välja
+    [num(bus, 'x1'), num(bus, 'x2')].forEach(function (x) {
+      bus.parentNode.insertBefore(mk('line', { 'class': 't-bus', 'data-r': 'bus', x1: cx, y1: busY, x2: x, y2: busY }), bus);
+    });
+    bus.parentNode.removeChild(bus);
+    router.after(mk('circle', { 'class': 't-led', 'data-r': 'led', 'data-i': 'r', cx: rx + rw - 12, cy: ry + 11, r: 2.6 }));
+    all(svg, '.t-node').forEach(function (n, i) {
+      var x = num(n, 'x'), y = num(n, 'y'), w = num(n, 'width'), h = num(n, 'height'), nx = x + w / 2;
+      role(n, 'node', i);
+      wires.forEach(function (l) { if (Math.abs(num(l, 'x1') - nx) < .5 && num(l, 'y1') === busY) role(l, 'wire', i); });
+      ports.forEach(function (c) { if (Math.abs(num(c, 'cx') - nx) < .5) role(c, 'port', i); });
+      texts.forEach(function (t) { var ty = num(t, 'y'); if (ty > y && ty < y + h && Math.abs(num(t, 'x') - nx) < w / 2) role(t, 'ntext', i); });
+      n.after(mk('circle', { 'class': 't-led', 'data-r': 'led', 'data-i': i, cx: x + w - 10, cy: y + 10, r: 2.6 }));
+    });
+    mk('g', { 'class': 'pk-layer', 'aria-hidden': 'true' }, svg);
+  }
+
+  // loeb ainult rolle, nii et sobib iga märgistatud diagrammi jaoks
+  function readTopo(svg) {
+    var trunk = svg.querySelector(byRole('trunk'));
+    var head = trunk ? ends(trunk) : [ends(svg.querySelector(byRole('bus')))[0]];
+    var from = head[head.length - 1], far = 0, fig = svg.closest('figure');
+    var topo = {
+      svg: svg, fig: fig, status: fig.querySelector('.st'), anims: [], duration: 0, nodes: [],
+      routerLed: svg.querySelector(byRole('led', 'r')), layer: svg.querySelector('.pk-layer'),
+      packets: [], visible: false, started: false, running: false, next: 0, last: 0
+    };
+    all(svg, byRole('node')).forEach(function (rect) {
+      var i = rect.getAttribute('data-i'), wire = svg.querySelector(byRole('wire', i)), w = ends(wire);
+      var route = head.concat(w).filter(function (p, k, a) { return !k || p[0] !== a[k - 1][0] || p[1] !== a[k - 1][1]; });
+      var n = {
+        rect: rect, wire: wire, port: svg.querySelector(byRole('port', i)), texts: all(svg, byRole('ntext', i)),
+        led: svg.querySelector(byRole('led', i)), reach: Math.hypot(w[0][0] - from[0], w[0][1] - from[1]), route: route
+      };
+      far = Math.max(far, n.reach);
+      topo.nodes.push(n);
+    });
+    topo.nodes.forEach(function (n) { n.reach = far ? n.reach / far : 0; });
+    return topo;
+  }
+
+  // ülesehitus; iga animatsioon hoiab algkaadrit, kuni see käivitub
+  function timeline(topo) {
+    var svg = topo.svg, A = [], busAt = 1240, busDur = 560, end = 0;
+    function add(el, kf, delay, dur) { if (el) A.push(el.animate(kf, { delay: delay, duration: dur, fill: 'both', easing: 'cubic-bezier(.3,.7,.2,1)' })); }
+    function draw(el, delay, dur, fillToo) {
+      if (!el) return;
+      var L = len(el);
+      el.style.strokeDasharray = L + ' ' + L;
+      add(el, fillToo
+        ? [{ strokeDashoffset: L, fillOpacity: 0, opacity: 0 }, { opacity: 1, offset: .04 }, { strokeDashoffset: 0, fillOpacity: 0, offset: .7 }, { strokeDashoffset: 0, fillOpacity: 1, opacity: 1 }]
+        : [{ strokeDashoffset: L, opacity: 0 }, { opacity: 1, offset: .04 }, { strokeDashoffset: 0, opacity: 1 }], delay, dur);
+    }
+    function fade(els, delay, dur) { els.forEach(function (e) { add(e, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 320); }); }
+    function pop(el, delay) {
+      if (!el) return;
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+      add(el, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.6)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], delay, 260);
+    }
+    fade(all(svg, byRole('up')), 0); draw(svg.querySelector(byRole('uplink')), 120, 260);
+    draw(svg.querySelector(byRole('router')), 380, 620, true); fade(all(svg, byRole('rtext')), 760); fade([topo.routerLed], 980, 120);
+    draw(svg.querySelector(byRole('trunk')), 1000, 240);
+    all(svg, byRole('bus')).forEach(function (b) { draw(b, busAt, busDur); });
+    fade(all(svg, byRole('btext')), busAt + 300);
+    topo.nodes.forEach(function (n) {
+      var t = busAt + busDur * n.reach * .85;
+      pop(n.port, t); draw(n.wire, t + 120, 200); draw(n.rect, t + 300, 460, true);
+      fade(n.texts, t + 560); fade([n.led], t + 760, 120);
+      end = Math.max(end, t + 900);
+    });
+    A.forEach(function (a) { a.pause(); });
+    topo.anims = A; topo.duration = end;
+  }
+
+  function setStatus(topo, text, on) { topo.status.textContent = text; topo.status.classList.toggle('on', !!on); }
+  function clearPackets(topo) { topo.packets.forEach(function (p) { p.g.remove(); }); topo.packets = []; }
+
+  // alustatud ülesehitus jõuab lõpuni ka siis, kui diagramm vahepeal ekraanilt kaob
+  function start(topo) {
+    topo.started = true; topo.running = false;
+    clearTimeout(topo.timer); clearPackets(topo);
+    if (still) { topo.anims.forEach(function (a) { a.finish(); }); setStatus(topo, 'töötab', true); return; }
+    topo.anims.forEach(function (a) { a.currentTime = 0; a.play(); });
+    setStatus(topo, 'käivitub…');
+    topo.timer = setTimeout(function () { topo.running = true; topo.next = 0; setStatus(topo, 'töötab', true); }, topo.duration);
+  }
+
+  // paketid: päring ruuterist serverisse (tsüaan), vastus tagasi (roheline)
+  function spawn(topo, node, up) {
+    var col = up ? PK.rep : PK.req, pts = up ? node.route.slice().reverse() : node.route, segs = [], total = 0;
+    var g = mk('g', { 'class': 'pk', transform: 'translate(' + pts[0][0] + ' ' + pts[0][1] + ')' }, topo.layer);
+    mk('circle', { 'class': 'pk-halo', r: 7, fill: col }, g);
+    mk('circle', { r: 3, fill: col }, g);
+    for (var k = 1; k < pts.length; k++) { segs.push(Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); total += segs[k - 1]; }
+    topo.packets.push({ g: g, pts: pts, segs: segs, len: total, s: 0, node: node, up: up });
+  }
+  function blink(led, rect) {
+    led.animate([{ opacity: 1 }, { opacity: .15 }, { opacity: 1 }, { opacity: .15 }, { opacity: 1 }], { duration: 320 });
+    if (rect) rect.animate([{ stroke: PK.req }, { stroke: PK.node }], { duration: 700 });
+  }
+  function arrive(topo, p) {
+    if (p.up) { blink(topo.routerLed); return; }
+    blink(p.node.led, p.node.rect);
+    setTimeout(function () { if (topo.running) spawn(topo, p.node, true); }, 140);
+  }
+  function tick(now) {
+    topos.forEach(function (topo) {
+      var dt = Math.min(now - (topo.last || now), 50);
+      topo.last = now;
+      if (topo.running && topo.visible && now > topo.next && topo.packets.length < 4) {
+        spawn(topo, topo.nodes[Math.floor(Math.random() * topo.nodes.length)], false);
+        topo.next = now + 700 + Math.random() * 1100;
+      }
+      topo.packets = topo.packets.filter(function (p) {
+        p.s += dt * SPEED;
+        if (p.s >= p.len) { p.g.remove(); arrive(topo, p); return false; }
+        var s = p.s, i = 0;
+        while (s > p.segs[i]) { s -= p.segs[i]; i++; }
+        var a = p.pts[i], b = p.pts[i + 1], k = s / p.segs[i];
+        p.g.setAttribute('transform', 'translate(' + (a[0] + (b[0] - a[0]) * k) + ' ' + (a[1] + (b[1] - a[1]) * k) + ')');
+        return true;
+      });
+    });
+    requestAnimationFrame(tick);
+  }
+
+  if (window.IntersectionObserver && document.body.animate) {
+    document.querySelectorAll('.topo figcaption').forEach(function (c) {
+      var st = document.createElement('em');
+      st.className = 'st'; st.textContent = 'ootel';
+      c.appendChild(st);
+    });
+    document.querySelectorAll('.topo-svg').forEach(function (svg) { tagWide(svg); topos.push(readTopo(svg)); });
+    topos.forEach(timeline);
+    if (still) topos.forEach(start);
+    else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var topo = topos.filter(function (t) { return t.svg === e.target; })[0];
+          topo.visible = e.isIntersecting;
+          if (e.isIntersecting && !topo.started) start(topo);
+        });
+      }, { threshold: .45 });
+      topos.forEach(function (t) { io.observe(t.svg); });
+      requestAnimationFrame(tick);
+    }
+  }
 })();
 </script>
 </body>
