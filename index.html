@@ -57,7 +57,7 @@ ul { margin: 0; }
 .nav { display: flex; align-items: center; gap: 26px; }
 .nav a { font-size: 0.9rem; color: var(--muted); text-decoration: none; transition: color .15s; }
 .nav a:hover, .nav a.active { color: var(--fg); }
-.nav a.active, .subnav a.active { text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
+.nav a.active, .subnav a.active { text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 6px; }
 .nav .nav-cv { color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 12px; }
 .nav .nav-cv:hover { border-color: var(--accent); }
 .subnav { display: none; }
@@ -135,7 +135,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 
 /* Projects */
 .topo { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
-.topo figcaption { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.topo figcaption { display: flow-root; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .topo figcaption span { color: var(--accent); margin-right: 6px; }
 .topo-scroll { overflow-x: auto; padding: 14px; }
 .topo-svg { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--mono); }
@@ -252,7 +252,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   .subnav::-webkit-scrollbar { display: none; }
   .subnav a { flex: none; display: flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
   .subnav a.active { color: var(--fg); }
-  section { scroll-margin-top: 104px; }
+  main [id] { scroll-margin-top: 108px; }
   section { grid-template-columns: minmax(0, 1fr); padding-block: 52px; gap: 12px; }
   .rail { padding-top: 0; }
   .card { padding: 20px; }
@@ -971,13 +971,16 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     topos.forEach(timeline);
     if (still) topos.forEach(start);
     else {
+      // näha: 45% diagrammist või pool ekraani kõrgusest (pikk diagramm madalal ekraanil)
+      var steps = [];
+      for (var k = 0; k <= 20; k++) steps.push(k / 20);
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           var topo = topos.filter(function (t) { return t.svg === e.target; })[0];
-          topo.visible = e.isIntersecting;
-          if (e.isIntersecting && !topo.started) start(topo);
+          topo.visible = e.isIntersecting && (e.intersectionRatio >= .45 || e.intersectionRect.height >= innerHeight / 2);
+          if (topo.visible && !topo.started) start(topo);
         });
-      }, { threshold: .45 });
+      }, { threshold: steps });
       topos.forEach(function (t) { io.observe(t.svg); });
       requestAnimationFrame(tick);
     }
