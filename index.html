@@ -156,6 +156,11 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .shot button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .shot figcaption { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+.shots.compact { grid-template-columns: minmax(0, 1fr); }
+.shots.compact .shot:nth-child(n+2) { display: none; }
+.more { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 7px; font: 500 0.9rem/1 var(--body); border: 1px solid var(--line-2); color: var(--fg); background: transparent; cursor: pointer; transition: border-color .15s; }
+.more:hover { border-color: var(--accent); }
+.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 16px transparent; } }
@@ -648,12 +653,26 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     img.src = b.dataset.full; img.alt = b.dataset.cap; cap.textContent = b.dataset.cap;
     cnt.textContent = (gi + 1) + ' / ' + group.length;
   }
+  function openGroup(btns, i) {
+    group = btns; show(i);
+    if (d.showModal) d.showModal();
+  }
+  function moreLabel(n) { return '+ ' + n + (n === 1 ? ' pilt' : ' pilti'); }
   document.querySelectorAll('.shot button').forEach(function (b) {
     b.addEventListener('click', function () {
-      group = Array.prototype.slice.call(b.closest('.shots').querySelectorAll('button'));
-      show(group.indexOf(b));
-      if (d.showModal) d.showModal();
+      var btns = Array.prototype.slice.call(b.closest('.shots').querySelectorAll('.shot button'));
+      openGroup(btns, btns.indexOf(b));
     });
+  });
+  // projektides üks suur pilt, ülejäänud nupu taga
+  document.querySelectorAll('#projektid .shots').forEach(function (sh) {
+    var btns = Array.prototype.slice.call(sh.querySelectorAll('.shot button'));
+    if (btns.length < 2) return;
+    sh.classList.add('compact');
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'more'; more.textContent = moreLabel(btns.length - 1);
+    more.addEventListener('click', function () { openGroup(btns, 1); });
+    sh.after(more);
   });
   document.getElementById('viewer-prev').addEventListener('click', function () { show(gi - 1); });
   document.getElementById('viewer-next').addEventListener('click', function () { show(gi + 1); });
