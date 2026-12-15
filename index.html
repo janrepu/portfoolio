@@ -152,6 +152,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .topo-svg .pk-halo { opacity: .22; }
 .topo figcaption .st { float: right; font-style: normal; color: var(--faint); }
 .topo figcaption .st.on { color: var(--ok); }
+.topo-svg--v { display: none; min-width: 0; max-width: 420px; margin-inline: auto; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -263,6 +264,8 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   .cv-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cv-kv dd { margin-bottom: 8px; }
   dialog.viewer .cap { flex-direction: column; align-items: stretch; }
+  .topo-svg--w { display: none; }
+  .topo-svg--v { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -821,6 +824,41 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     return topo;
   }
 
+  // telefoni püstine diagramm, tehtud laia diagrammi tekstidest
+  function modelFromWide(svg) {
+    function txt(r, i) { return all(svg, byRole(r, i)).map(function (t) { return t.textContent; }); }
+    return {
+      up: txt('up')[0], router: txt('rtext'), bus: txt('btext')[0],
+      nodes: all(svg, byRole('node')).map(function (n, i) { return txt('ntext', i); })
+    };
+  }
+  function renderVertical(m, label) {
+    var n = m.nodes.length, last = 116 + (n - 1) * 68 + 28;
+    var svg = mk('svg', { 'class': 'topo-svg topo-svg--v', viewBox: '0 0 300 ' + (last + 28 + 12), role: 'img', 'aria-label': label });
+    function text(cls, x, y, anchor, s, r, i) { var t = mk('text', { 'class': cls, x: x, y: y, 'text-anchor': anchor }, svg); t.textContent = s; role(t, r, i); }
+    function el(tag, attrs, r, i) { var e = mk(tag, attrs, svg); role(e, r, i); return e; }
+    text('t-dim', 105, 14, 'middle', m.up, 'up');
+    el('line', { 'class': 't-wire', x1: 105, y1: 20, x2: 105, y2: 34 }, 'uplink');
+    el('rect', { 'class': 't-router', x: 20, y: 34, width: 170, height: 50, rx: 6 }, 'router');
+    el('circle', { 'class': 't-led', cx: 178, cy: 45, r: 2.6 }, 'led', 'r');
+    text('t-name', 105, 55, 'middle', m.router[0], 'rtext');
+    text('t-dim', 105, 73, 'middle', m.router[1], 'rtext');
+    el('line', { 'class': 't-bus', x1: 48, y1: 84, x2: 48, y2: last }, 'bus');
+    text('t-acc', 58, 102, 'start', m.bus, 'btext');
+    m.nodes.forEach(function (d, i) {
+      var y = 116 + i * 68, cy = y + 28;
+      el('line', { 'class': 't-wire', x1: 48, y1: cy, x2: 80, y2: cy }, 'wire', i);
+      el('circle', { 'class': 't-port', cx: 48, cy: cy, r: 3.5 }, 'port', i);
+      el('rect', { 'class': 't-node', x: 80, y: y, width: 210, height: 56, rx: 6 }, 'node', i);
+      el('circle', { 'class': 't-led', cx: 280, cy: y + 10, r: 2.6 }, 'led', i);
+      text('t-name', 92, cy - 4, 'start', d[0], 'ntext', i);
+      text('t-dim', 92, cy + 14, 'start', d[1], 'ntext', i);
+      text('t-acc', 280, cy - 4, 'end', d[2], 'ntext', i);
+    });
+    mk('g', { 'class': 'pk-layer', 'aria-hidden': 'true' }, svg);
+    return svg;
+  }
+
   // ülesehitus; iga animatsioon hoiab algkaadrit, kuni see käivitub
   function timeline(topo) {
     var svg = topo.svg, A = [], busAt = 1240, busDur = 560, end = 0;
@@ -912,7 +950,14 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       st.className = 'st'; st.textContent = 'ootel';
       c.appendChild(st);
     });
-    document.querySelectorAll('.topo-svg').forEach(function (svg) { tagWide(svg); topos.push(readTopo(svg)); });
+    // igal joonisel kaks diagrammi: lai ja telefoni püstine; näha on neist üks
+    document.querySelectorAll('.topo-svg').forEach(function (svg) {
+      tagWide(svg);
+      var v = renderVertical(modelFromWide(svg), svg.getAttribute('aria-label'));
+      svg.classList.add('topo-svg--w');
+      svg.after(v);
+      topos.push(readTopo(svg), readTopo(v));
+    });
     topos.forEach(timeline);
     if (still) topos.forEach(start);
     else {
