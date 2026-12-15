@@ -57,9 +57,10 @@ ul { margin: 0; }
 .nav { display: flex; align-items: center; gap: 26px; }
 .nav a { font-size: 0.9rem; color: var(--muted); text-decoration: none; transition: color .15s; }
 .nav a:hover, .nav a.active { color: var(--fg); }
+.nav a.active, .subnav a.active { text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
 .nav .nav-cv { color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 12px; }
 .nav .nav-cv:hover { border-color: var(--accent); }
-.nav .m-only { display: none; }
+.subnav { display: none; }
 
 /* Buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -74,7 +75,8 @@ ul { margin: 0; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; align-items: center; padding-block: 88px 56px; }
 .hero-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .avail { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
-.avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+.avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); animation: link 3.2s steps(1, end) infinite; }
+@keyframes link { 0% { opacity: 1; } 4% { opacity: .25; } 7% { opacity: 1; } 10% { opacity: .3; } 12% { opacity: 1; } 46% { opacity: 1; } 49% { opacity: .25; } 52% { opacity: 1; } 71% { opacity: .3; } 73% { opacity: 1; } }
 h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); letter-spacing: -0.035em; }
 .role { font-family: var(--display); font-weight: 500; font-size: clamp(1.25rem, 2.6vw, 1.6rem); color: var(--accent); letter-spacing: -0.01em; }
 .lead { max-width: 58ch; color: var(--muted); font-size: 1.125rem; }
@@ -235,8 +237,12 @@ dialog.cv[open] { display: flex; flex-direction: column; }
 @media (max-width: 720px) {
   .wrap { padding-inline: 16px; }
   .nav { gap: 14px; }
-  .nav a:not(.nav-cv):not(.m-only) { display: none; }
-  .nav .m-only { display: inline; }
+  .nav a:not(.nav-cv) { display: none; }
+  .subnav { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; padding: 0 16px 2px; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a { flex: none; display: flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+  .subnav a.active { color: var(--fg); }
+  section { scroll-margin-top: 104px; }
   section { grid-template-columns: minmax(0, 1fr); padding-block: 52px; gap: 12px; }
   .rail { padding-top: 0; }
   .card { padding: 20px; }
@@ -252,6 +258,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .flash { animation: none; }
+  .avail i { animation: none; }
   .btn, .toast, .shot button { transition: none; }
 }
 </style>
@@ -267,10 +274,17 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       <a href="#oskused">Oskused</a>
       <a href="#minust">Minust</a>
       <a href="#kontakt">Kontakt</a>
-      <a class="m-only" href="#kontakt">Kontakt</a>
       <a class="nav-cv" href="Janre_Puuorg_CV.pdf" data-cv>CV</a>
     </nav>
   </div>
+  <nav class="subnav" aria-label="Jaotised">
+    <a href="#kogemus">Kogemus</a>
+    <a href="#projektid">Projektid</a>
+    <a href="#veaotsing">Veaotsing</a>
+    <a href="#oskused">Oskused</a>
+    <a href="#minust">Minust</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
 </header>
 
 <main class="wrap" id="top">
@@ -659,11 +673,18 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   cv.addEventListener('click', function (e) { if (e.target === cv) cv.close(); });
 
   // aktiivne menüülink
-  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .subnav a'));
+  var row = document.querySelector('.subnav'), last = null;
   function onScroll() {
     var cur = null;
     document.querySelectorAll('main section').forEach(function (s) { if (s.getBoundingClientRect().top < 140) cur = s.id; });
     links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+    if (cur !== last) {
+      last = cur;
+      // telefoni reas hoia aktiivne link nähtaval
+      var a = cur && row.querySelector('a[href="#' + cur + '"]');
+      if (a && row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
