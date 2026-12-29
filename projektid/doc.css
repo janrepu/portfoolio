@@ -20,7 +20,6 @@ strong { color: var(--fg); font-weight: 500; }
 li + li { margin-top: 6px; }
 .eyebrow { font: 500 .76rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
 .lead { font-size: 1.15rem; }
-.note { border-left: 3px solid var(--accent); padding: 2px 0 2px 16px; }
 code { font: .88em var(--mono); color: var(--fg); overflow-wrap: anywhere; }
 pre { margin: 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
 pre code { font-size: .8rem; line-height: 1.6; overflow-wrap: normal; }
