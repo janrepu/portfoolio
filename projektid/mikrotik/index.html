@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MikroTik: kahe kontori võrk · Janre Puuorg</title>
+<meta name="description" content="Kahe kontori võrk MikroTik RouterOS 7-ga: VLAN-id, tulemüür, WireGuard ja 33 testi. Konfiguratsioonid ja dokumentatsioon.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f1c">
+<meta property="og:title" content="MikroTik: kahe kontori võrk">
+<meta property="og:description" content="Kahe kontori võrk MikroTik RouterOS 7-ga: VLAN-id, tulemüür, WireGuard ja 33 testi. Konfiguratsioonid ja dokumentatsioon.">
+<meta property="og:image" content="https://janre.ee/images/og.png">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../doc.css">
+</head>
+<body>
+<header><div><a href="../../">Janre Puuorg</a><a href="../../#projektid">← Kõik projektid</a></div></header>
+<main>
+<p class="eyebrow">Labor · MikroTik RouterOS 7</p>
+<h1>Kahe kontori võrk MikroTikuga</h1>
+<p class="lead">Peakontor ja harukontor, kummaski kolm eraldatud võrku. Kontoreid ühendab WireGuardi tunnel ja kaugtöötaja pääseb ainult talle vajaliku serverini.</p>
+<p>Labor töötab kahel MikroTik CHR virtuaalruuteril (RouterOS 7.25.3). Mõlemad laaditi tühjalt lehelt allpool olevatest failidest ning seejärel kontrolliti ligipääse 33 testiga.</p>
+<p class="note">Labor on kavandatud ja testitud Claude Code'i abiga.</p>
+
+<h2>Topoloogia</h2>
+<figure><div class="svgbox"><svg viewBox="0 0 800 400" role="img" aria-label="Peakontor ja harukontor on ühendatud WireGuardi tunneliga, kaugtöötaja ühendub peakontorisse"><line x1="205" y1="130" x2="330" y2="60"/><line x1="595" y1="130" x2="470" y2="60"/><line x1="400" y1="78" x2="400" y2="282"/><path class="t" d="M300 165H500"/><rect x="308" y="140" width="184" height="20" style="stroke:none;fill:var(--surface)"/><text class="a" x="400" y="155">WireGuard 10.255.0.0/30</text><path class="t" d="M360 282L262 196"/><rect x="330" y="20" width="140" height="58" rx="6"/><text class="h" x="400.0" y="42">INTERNET</text><text x="400.0" y="60">simuleeritud</text><rect x="110" y="130" width="190" height="66" rx="6" class="k"/><text class="h" x="205.0" y="152">R1 · KONTOR</text><text x="205.0" y="170">WAN 203.0.113.10</text><rect x="500" y="130" width="190" height="66" rx="6" class="k"/><text class="h" x="595.0" y="152">R2 · HARUKONTOR</text><text x="595.0" y="170">WAN 198.51.100.20</text><rect x="320" y="282" width="160" height="62" rx="6"/><text class="h" x="400.0" y="304">KAUGTÖÖ</text><text x="400.0" y="322">10.255.1.10</text><line x1="205" y1="196" x2="55" y2="236"/><rect x="10" y="236" width="90" height="62" rx="6"/><text class="h" x="55" y="258">ADM</text><text x="55" y="275">VLAN 10</text><text x="55" y="290" style="font-size:10px">10.1.10.0/24</text><line x1="205" y1="196" x2="153" y2="236"/><rect x="108" y="236" width="90" height="62" rx="6"/><text class="h" x="153" y="258">WS</text><text x="153" y="275">VLAN 20</text><text x="153" y="290" style="font-size:10px">10.1.20.0/24</text><line x1="205" y1="196" x2="251" y2="236"/><rect x="206" y="236" width="90" height="62" rx="6"/><text class="h" x="251" y="258">GST</text><text x="251" y="275">VLAN 30</text><text x="251" y="290" style="font-size:10px">10.1.30.0/24</text><line x1="595" y1="196" x2="545" y2="236"/><rect x="500" y="236" width="90" height="62" rx="6"/><text class="h" x="545" y="258">ADM</text><text x="545" y="275">VLAN 10</text><text x="545" y="290" style="font-size:10px">10.2.10.0/24</text><line x1="595" y1="196" x2="643" y2="236"/><rect x="598" y="236" width="90" height="62" rx="6"/><text class="h" x="643" y="258">WS</text><text x="643" y="275">VLAN 20</text><text x="643" y="290" style="font-size:10px">10.2.20.0/24</text><line x1="595" y1="196" x2="741" y2="236"/><rect x="696" y="236" width="90" height="62" rx="6"/><text class="h" x="741" y="258">GST</text><text x="741" y="275">VLAN 30</text><text x="741" y="290" style="font-size:10px">10.2.30.0/24</text></svg></div><figcaption>Kaks kontorit, kummaski kolm eraldatud võrku. Katkendjoon on krüpteeritud tunnel.</figcaption></figure>
+
+<h2>VLAN-id ja aadressid</h2>
+<div class="tbl"><table><thead><tr><th>Võrk</th><th>Kes seal on</th><th class="ip">Kontor</th><th class="ip">Harukontor</th><th class="ip">Port</th></tr></thead><tbody><tr><td>ADM · VLAN 10</td><td>server, võrguseadmete haldus</td><td class="ip">10.1.10.0/24</td><td class="ip">10.2.10.0/24</td><td class="ip">ether2</td></tr>
+<tr><td>WS · VLAN 20</td><td>töötajate arvutid</td><td class="ip">10.1.20.0/24</td><td class="ip">10.2.20.0/24</td><td class="ip">ether3</td></tr>
+<tr><td>GST · VLAN 30</td><td>külalised</td><td class="ip">10.1.30.0/24</td><td class="ip">10.2.30.0/24</td><td class="ip">ether4</td></tr>
+<tr><td>Trunk</td><td>kommutaator või pääsupunkt</td><td class="ip">10, 20, 30</td><td class="ip">–</td><td class="ip">ether5</td></tr>
+<tr><td>Tunnel</td><td>ruuterite vahel</td><td class="ip">10.255.0.1/30</td><td class="ip">10.255.0.2/30</td><td class="ip">wg-s2s</td></tr>
+<tr><td>Kaugtöö</td><td>sülearvutid</td><td class="ip">10.255.1.0/24</td><td class="ip">–</td><td class="ip">wg-kaugtoo</td></tr></tbody></table></div>
+<p>Aadressi teine number näitab kontorit ja kolmas VLAN-i. Nii on logist kohe näha, kust liiklus tuleb.</p>
+
+<h2>Kes kuhu pääseb</h2>
+<div class="tbl"><table><thead><tr><th>Kust</th><th>Internet</th><th>Server 443/445</th><th>Töötajate arvutid</th><th>Ruuteri haldus</th></tr></thead><tbody><tr><td>Kontori ADM</td><td><span class="y">lubatud</span></td><td><span class="y">lubatud</span></td><td><span class="y">lubatud</span></td><td><span class="y">lubatud</span></td></tr>
+<tr><td>Kontori WS</td><td><span class="y">lubatud</span></td><td><span class="y">lubatud</span></td><td>sama võrk</td><td><span class="n">keelatud</span></td></tr>
+<tr><td>Külalised</td><td><span class="y">lubatud</span></td><td><span class="n">keelatud</span></td><td><span class="n">keelatud</span></td><td><span class="n">keelatud</span></td></tr>
+<tr><td>Harukontori ADM</td><td><span class="y">lubatud</span></td><td><span class="n">keelatud</span></td><td>ainult oma kontor</td><td>ainult R2</td></tr>
+<tr><td>Harukontori WS</td><td><span class="y">lubatud</span></td><td><span class="y">lubatud</span></td><td>ainult oma kontor</td><td><span class="n">keelatud</span></td></tr>
+<tr><td>Kaugtöö</td><td>oma ühenduse kaudu</td><td><span class="y">lubatud</span></td><td><span class="n">keelatud</span></td><td><span class="n">keelatud</span></td></tr>
+<tr><td>Internet</td><td>–</td><td><span class="n">keelatud</span></td><td><span class="n">keelatud</span></td><td><span class="n">keelatud</span></td></tr></tbody></table></div>
+<p>Tulemüür lubab ainult kirjas olevad ühendused, kõik muu lõpeb viimase <code>drop</code>-reegliga. Reeglid viitavad liideste rühmadele (WAN, LAN, ADM), seega uue VLAN-i lisamisel piisab selle rühma lisamisest.</p>
+<figure><a href="../../images/mt-tulemyyr.png"><img src="../../images/mt-tulemyyr.png" alt="R1 tulemüür pärast teste: loendurid näitavad, millised reeglid tööle hakkasid" width="1600" height="736" loading="lazy"></a><figcaption>R1 tulemüür pärast teste: loendurid näitavad, millised reeglid tööle hakkasid</figcaption></figure>
+
+<h2>Olulisemad valikud</h2>
+<ul>
+<li><strong>Üks bridge ja VLAN-filtreerimine.</strong> Filtreerimine lülitub sisse konfiguratsiooni viimase sammuna, muidu võib seadistamise ajal ruuterist välja lukustuda.</li>
+<li><strong>FastTracki pole.</strong> See jätaks kiirusepiirangu järjekorra vahele ja külalisvõrgu piirang ei töötaks.</li>
+<li><strong>Siseaadressid ei lahku internetti.</strong> Marsruut <code>10.0.0.0/8 blackhole</code> peatab paketid ka siis, kui tunnel on maas.</li>
+<li><strong>Haldus ainult ADM-võrgust.</strong> SSH ja Winbox on lubatud, telnet, FTP, WWW ja API on väljas. Vaikimisi kasutaja <code>admin</code> on keelatud.</li>
+<li><strong>Igaöine varukoopia</strong> kell 03.00 ja tunneli seire, mis kirjutab katkestuse logisse.</li>
+</ul>
+<figure><a href="../../images/mt-vlan.png"><img src="../../images/mt-vlan.png" alt="VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme" width="1600" height="516" loading="lazy"></a><figcaption>VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme</figcaption></figure>
+<figure><a href="../../images/mt-wireguard.png"><img src="../../images/mt-wireguard.png" alt="WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti" width="1600" height="516" loading="lazy"></a><figcaption>WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti</figcaption></figure>
+
+<h2>Testid</h2>
+<p>Iga võrgu taga oli eraldi klient, mis proovis päriselt ühenduda. <strong>33 testist 33 läks läbi</strong>, ka keelatud ühendused said kontrollitud. <a href="testid.txt">Kõik tulemused</a></p>
+<div class="tbl"><table><thead><tr><th>Olukord</th><th>Tulemus</th></tr></thead><tbody><tr><td>Külaline proovib serverit, töötaja arvutit ja ruuterit</td><td>kõik blokeeritud, internet töötab</td></tr>
+<tr><td>Trunk-port</td><td>VLAN 10, 20 ja 30 vastavad, tundmatu VLAN 40 ja sildita liiklus mitte</td></tr>
+<tr><td>Harukontori internet katkeb</td><td>peakontor töötab edasi, seire logib katkestuse, ühenduse naastes taastub ka tunnel</td></tr>
+<tr><td>Peakontori ruuter taaskäivitub</td><td>kontoritevaheline ühendus tagasi umbes 30 sekundiga, kaugtöö umbes 50 sekundiga</td></tr>
+<tr><td>Tunnel lülitatakse kolm korda välja</td><td>ühtegi siseaadressiga paketti internetti ei jõudnud</td></tr>
+<tr><td>Külalisvõrgu piirang 256 kbit/s</td><td>mõõdetud 32 kB/s ehk täpselt piir</td></tr></tbody></table></div>
+<p><strong>Mida labor ei kata:</strong> WiFi-t, päris riistvara jõudlust ja ajaserverit. Tasuta CHR-i litsents piirab iga liidese kiiruse 1 Mbit/s peale, seepärast sai piirangut proovitud väiksema väärtusega kui konfiguratsioonis olev 10 Mbit/s.</p>
+
+<h2>Vead, mis testides välja tulid</h2>
+<h3>Tunneli seire vaikis</h3>
+<p>Tunnel oli maas, aga logis polnud midagi. Põhjus: Netwatch ootab pärast käivitust vaikimisi viis minutit. Lahendus: <code>startup-delay=30s</code>.</p>
+<h3>Siseaadressid lekkisid internetti</h3>
+<p>Kui tunneli liides kadus, saatis ruuter tunneli aadressile mõeldud paketid vaikemarsruudi kaudu välja. See paistis alles internetipoolel pakette salvestades. Lahendus: alati kehtiv blackhole-marsruut kogu 10.0.0.0/8 jaoks.</p>
+
+<h2>Kuidas laborit korrata</h2>
+<ol>
+<li>Loo Proxmoxis kaks CHR virtuaalmasinat: R1 viie ja R2 nelja võrgukaardiga. Esimene kaart on WAN, järgmised ADM, WS ja GST.</li>
+<li>Muuda WAN-aadressid ja vaikelüüsid oma võrgu järgi. Asenda <code>&lt;PAROOL&gt;</code>.</li>
+<li>Kopeeri fail ruuterisse ja laadi see tühjale seadmele:
+<pre><code>/system reset-configuration no-defaults=yes skip-backup=yes run-after-reset=r1-kontor.rsc</code></pre></li>
+<li>Vaata mõlema ruuteri avalikku võtit käsuga <code>/interface wireguard print</code>, pane võtmed teise ruuteri WireGuardi faili ja laadi see:
+<pre><code>/import r1-wireguard.rsc</code></pre></li>
+<li>Kontrolli tunnelit ja proovi külalisvõrgust serverini jõuda. See ei tohi õnnestuda.
+<pre><code>/interface wireguard peers print detail
+/ping 10.255.0.2 count=3
+/ip firewall filter print stats</code></pre></li>
+</ol>
+<h3>Taastamine</h3>
+<p>Varukoopia <code>varukoopia.rsc</code> ei sisalda paroole ega privaatvõtmeid. Pärast ruuteri vahetust tuleb seega luua kasutaja uuesti ja vahetada WireGuardi avalikud võtmed. Kopeeri fail regulaarselt ruuterist välja, muidu kaob see koos seadmega.</p>
+
+<h2>Konfiguratsioonid</h2>
+<details><summary>r1-kontor.rsc</summary><p><a href="r1-kontor.rsc" download>Lae alla</a></p><pre tabindex="0"><code># R1-Kontor: MikroTik RouterOS 7.25.3
+# Asenda enne laadimist &lt;PAROOL&gt;. Võtmeid siin failis pole, WireGuardi osapooled lisab eraldi fail.
+# Laadimine tühjale ruuterile:
+#   /system reset-configuration no-defaults=yes skip-backup=yes run-after-reset=r1-kontor.rsc
+
+:delay 10s
+
+/system identity set name=R1-Kontor
+
+# --- 1. Bridge ja VLAN-id (filtreerimine lülitatakse sisse kõige lõpus) ---
+/interface bridge add name=bridge1 protocol-mode=rstp vlan-filtering=no
+/interface vlan
+add interface=bridge1 name=vlan10-adm vlan-id=10
+add interface=bridge1 name=vlan20-ws vlan-id=20
+add interface=bridge1 name=vlan30-gst vlan-id=30
+/interface bridge port
+add bridge=bridge1 interface=ether2 pvid=10 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;ADM&quot;
+add bridge=bridge1 interface=ether3 pvid=20 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;WS&quot;
+add bridge=bridge1 interface=ether4 pvid=30 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;GST&quot;
+add bridge=bridge1 interface=ether5 frame-types=admit-only-vlan-tagged comment=&quot;Trunk kommutaatorisse&quot;
+/interface bridge vlan
+add bridge=bridge1 vlan-ids=10 tagged=bridge1,ether5 untagged=ether2
+add bridge=bridge1 vlan-ids=20 tagged=bridge1,ether5 untagged=ether3
+add bridge=bridge1 vlan-ids=30 tagged=bridge1,ether5 untagged=ether4
+
+# --- 2. WireGuard ---
+/interface wireguard
+add name=wg-s2s listen-port=13231 mtu=1420 comment=&quot;Kontoritevaheline tunnel&quot;
+add name=wg-kaugtoo listen-port=13232 mtu=1420 comment=&quot;Kaugtoo&quot;
+
+# --- 3. Liideste rühmad: tulemüür viitab rühmale, mitte pordile ---
+/interface list
+add name=WAN
+add name=LAN
+add name=ADM
+/interface list member
+add list=WAN interface=ether1
+add list=LAN interface=vlan10-adm
+add list=LAN interface=vlan20-ws
+add list=LAN interface=vlan30-gst
+add list=ADM interface=vlan10-adm
+
+# --- 4. IP-aadressid ja marsruudid ---
+/ip address
+add address=203.0.113.10/24 interface=ether1 comment=&quot;WAN&quot;
+add address=10.1.10.1/24 interface=vlan10-adm
+add address=10.1.20.1/24 interface=vlan20-ws
+add address=10.1.30.1/24 interface=vlan30-gst
+add address=10.255.0.1/30 interface=wg-s2s
+add address=10.255.1.1/24 interface=wg-kaugtoo
+/ip route
+add dst-address=0.0.0.0/0 gateway=203.0.113.1 comment=&quot;Internet&quot;
+add dst-address=10.2.0.0/16 gateway=wg-s2s comment=&quot;Teine kontor&quot;
+add dst-address=10.0.0.0/8 blackhole comment=&quot;Sisevorgu aadressid ei lahku kunagi internetti&quot;
+
+# --- 5. DHCP ja DNS ---
+/ip pool
+add name=pool-adm ranges=10.1.10.100-10.1.10.199
+add name=pool-ws ranges=10.1.20.100-10.1.20.199
+add name=pool-gst ranges=10.1.30.100-10.1.30.199
+/ip dhcp-server
+add name=dhcp-adm interface=vlan10-adm address-pool=pool-adm lease-time=8h
+add name=dhcp-ws interface=vlan20-ws address-pool=pool-ws lease-time=8h
+add name=dhcp-gst interface=vlan30-gst address-pool=pool-gst lease-time=1h
+/ip dhcp-server network
+add address=10.1.10.0/24 gateway=10.1.10.1 dns-server=10.1.10.1
+add address=10.1.20.0/24 gateway=10.1.20.1 dns-server=10.1.20.1
+add address=10.1.30.0/24 gateway=10.1.30.1 dns-server=10.1.30.1
+/ip dns set servers=1.1.1.1,9.9.9.9 allow-remote-requests=yes
+
+# --- 6. Tulemüür: lubatud on ainult see, mis on kirjas ---
+/ip firewall address-list
+add list=haldus address=10.1.10.0/24
+add list=server address=10.1.10.10
+/ip firewall filter
+add chain=input action=accept connection-state=established,related,untracked comment=&quot;IN: olemasolevad uhendused&quot;
+add chain=input action=drop connection-state=invalid comment=&quot;IN: vigased paketid&quot;
+add chain=input action=accept protocol=icmp comment=&quot;IN: ping&quot;
+add chain=input action=accept in-interface-list=WAN protocol=udp dst-port=13231,13232 comment=&quot;IN: WireGuard&quot;
+add chain=input action=accept in-interface-list=LAN protocol=udp dst-port=53 comment=&quot;IN: DNS&quot;
+add chain=input action=accept in-interface-list=LAN protocol=tcp dst-port=53 comment=&quot;IN: DNS&quot;
+add chain=input action=accept src-address-list=haldus in-interface-list=!WAN protocol=tcp dst-port=22,8291 comment=&quot;IN: haldus ainult ADM vorgust&quot;
+add chain=input action=drop comment=&quot;IN: koik muu keelatud&quot;
+add chain=forward action=accept connection-state=established,related,untracked comment=&quot;FW: olemasolevad uhendused&quot;
+add chain=forward action=drop connection-state=invalid comment=&quot;FW: vigased paketid&quot;
+add chain=forward action=accept in-interface-list=LAN out-interface-list=WAN comment=&quot;FW: internet koigile&quot;
+add chain=forward action=accept in-interface-list=ADM comment=&quot;FW: ADM paaseb koikjale&quot;
+add chain=forward action=accept in-interface=vlan20-ws dst-address-list=server protocol=tcp dst-port=443,445 comment=&quot;FW: WS serverisse&quot;
+add chain=forward action=accept in-interface=wg-s2s src-address=10.2.20.0/24 dst-address-list=server protocol=tcp dst-port=443,445 comment=&quot;FW: harukontori WS serverisse&quot;
+add chain=forward action=accept in-interface=wg-kaugtoo dst-address-list=server protocol=tcp dst-port=443,445 comment=&quot;FW: kaugtoo serverisse&quot;
+add chain=forward action=drop comment=&quot;FW: koik muu keelatud&quot;
+/ip firewall nat add chain=srcnat action=masquerade out-interface-list=WAN comment=&quot;NAT internetti&quot;
+
+# --- 7. Külalisvõrgu kiirusepiirang (FastTracki pole, sest see jätaks järjekorra vahele) ---
+/queue simple add name=gst-piirang target=vlan30-gst max-limit=10M/10M
+
+# --- 8. Ruuteri enda turvalisus ---
+/ip service
+set telnet disabled=yes
+set ftp disabled=yes
+set www disabled=yes
+set api disabled=yes
+set api-ssl disabled=yes
+set ssh available-from=10.1.10.0/24
+set winbox available-from=10.1.10.0/24
+/ip ssh set strong-crypto=yes
+/ip neighbor discovery-settings set discover-interface-list=ADM
+/tool mac-server set allowed-interface-list=none
+/tool mac-server mac-winbox set allowed-interface-list=ADM
+/tool mac-server ping set enabled=no
+/tool bandwidth-server set enabled=no
+/user add name=janre group=full password=&quot;&lt;PAROOL&gt;&quot;
+/user disable admin
+
+# --- 9. Aeg, varundus ja tunneli seire ---
+/system clock set time-zone-name=Europe/Tallinn
+/system ntp client set enabled=yes
+/system ntp client servers add address=ee.pool.ntp.org
+/system script add name=varukoopia policy=read,write,test source=&quot;/export file=varukoopia; :log info \&quot;varukoopia tehtud\&quot;&quot;
+/system scheduler add name=varukoopia-iga-oo start-time=03:00:00 interval=1d policy=read,write,test on-event=varukoopia
+/tool netwatch add host=10.255.0.2 interval=10s timeout=1s startup-delay=30s down-script=&quot;:log error \&quot;S2S tunnel maas\&quot;&quot; up-script=&quot;:log info \&quot;S2S tunnel uleval\&quot;&quot;
+
+# --- 10. Nüüd VLAN-filtreerimine sisse ---
+/interface bridge set bridge1 vlan-filtering=yes frame-types=admit-only-vlan-tagged
+:log info &quot;konfiguratsioon laaditud&quot;
+</code></pre></details>
+<details><summary>r2-harukontor.rsc</summary><p><a href="r2-harukontor.rsc" download>Lae alla</a></p><pre tabindex="0"><code># R2-Harukontor: MikroTik RouterOS 7.25.3
+# Asenda enne laadimist &lt;PAROOL&gt;. Võtmeid siin failis pole, WireGuardi osapooled lisab eraldi fail.
+# Laadimine tühjale ruuterile:
+#   /system reset-configuration no-defaults=yes skip-backup=yes run-after-reset=r2-harukontor.rsc
+
+:delay 10s
+
+/system identity set name=R2-Harukontor
+
+# --- 1. Bridge ja VLAN-id (filtreerimine lülitatakse sisse kõige lõpus) ---
+/interface bridge add name=bridge1 protocol-mode=rstp vlan-filtering=no
+/interface vlan
+add interface=bridge1 name=vlan10-adm vlan-id=10
+add interface=bridge1 name=vlan20-ws vlan-id=20
+add interface=bridge1 name=vlan30-gst vlan-id=30
+/interface bridge port
+add bridge=bridge1 interface=ether2 pvid=10 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;ADM&quot;
+add bridge=bridge1 interface=ether3 pvid=20 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;WS&quot;
+add bridge=bridge1 interface=ether4 pvid=30 frame-types=admit-only-untagged-and-priority-tagged comment=&quot;GST&quot;
+/interface bridge vlan
+add bridge=bridge1 vlan-ids=10 tagged=bridge1 untagged=ether2
+add bridge=bridge1 vlan-ids=20 tagged=bridge1 untagged=ether3
+add bridge=bridge1 vlan-ids=30 tagged=bridge1 untagged=ether4
+
+# --- 2. WireGuard ---
+/interface wireguard
+add name=wg-s2s listen-port=13231 mtu=1420 comment=&quot;Kontoritevaheline tunnel&quot;
+
+# --- 3. Liideste rühmad: tulemüür viitab rühmale, mitte pordile ---
+/interface list
+add name=WAN
+add name=LAN
+add name=ADM
+/interface list member
+add list=WAN interface=ether1
+add list=LAN interface=vlan10-adm
+add list=LAN interface=vlan20-ws
+add list=LAN interface=vlan30-gst
+add list=ADM interface=vlan10-adm
+
+# --- 4. IP-aadressid ja marsruudid ---
+/ip address
+add address=198.51.100.20/24 interface=ether1 comment=&quot;WAN&quot;
+add address=10.2.10.1/24 interface=vlan10-adm
+add address=10.2.20.1/24 interface=vlan20-ws
+add address=10.2.30.1/24 interface=vlan30-gst
+add address=10.255.0.2/30 interface=wg-s2s
+/ip route
+add dst-address=0.0.0.0/0 gateway=198.51.100.1 comment=&quot;Internet&quot;
+add dst-address=10.1.0.0/16 gateway=wg-s2s comment=&quot;Teine kontor&quot;
+add dst-address=10.0.0.0/8 blackhole comment=&quot;Sisevorgu aadressid ei lahku kunagi internetti&quot;
+
+# --- 5. DHCP ja DNS ---
+/ip pool
+add name=pool-adm ranges=10.2.10.100-10.2.10.199
+add name=pool-ws ranges=10.2.20.100-10.2.20.199
+add name=pool-gst ranges=10.2.30.100-10.2.30.199
+/ip dhcp-server
+add name=dhcp-adm interface=vlan10-adm address-pool=pool-adm lease-time=8h
+add name=dhcp-ws interface=vlan20-ws address-pool=pool-ws lease-time=8h
+add name=dhcp-gst interface=vlan30-gst address-pool=pool-gst lease-time=1h
+/ip dhcp-server network
+add address=10.2.10.0/24 gateway=10.2.10.1 dns-server=10.2.10.1
+add address=10.2.20.0/24 gateway=10.2.20.1 dns-server=10.2.20.1
+add address=10.2.30.0/24 gateway=10.2.30.1 dns-server=10.2.30.1
+/ip dns set servers=1.1.1.1,9.9.9.9 allow-remote-requests=yes
+
+# --- 6. Tulemüür: lubatud on ainult see, mis on kirjas ---
+/ip firewall address-list
+add list=haldus address=10.1.10.0/24
+add list=haldus address=10.2.10.0/24
+/ip firewall filter
+add chain=input action=accept connection-state=established,related,untracked comment=&quot;IN: olemasolevad uhendused&quot;
+add chain=input action=drop connection-state=invalid comment=&quot;IN: vigased paketid&quot;
+add chain=input action=accept protocol=icmp comment=&quot;IN: ping&quot;
+add chain=input action=accept in-interface-list=WAN protocol=udp dst-port=13231 comment=&quot;IN: WireGuard&quot;
+add chain=input action=accept in-interface-list=LAN protocol=udp dst-port=53 comment=&quot;IN: DNS&quot;
+add chain=input action=accept in-interface-list=LAN protocol=tcp dst-port=53 comment=&quot;IN: DNS&quot;
+add chain=input action=accept src-address-list=haldus in-interface-list=!WAN protocol=tcp dst-port=22,8291 comment=&quot;IN: haldus ainult ADM vorgust&quot;
+add chain=input action=drop comment=&quot;IN: koik muu keelatud&quot;
+add chain=forward action=accept connection-state=established,related,untracked comment=&quot;FW: olemasolevad uhendused&quot;
+add chain=forward action=drop connection-state=invalid comment=&quot;FW: vigased paketid&quot;
+add chain=forward action=accept in-interface-list=LAN out-interface-list=WAN comment=&quot;FW: internet koigile&quot;
+add chain=forward action=accept in-interface-list=ADM comment=&quot;FW: ADM paaseb koikjale&quot;
+add chain=forward action=accept in-interface=vlan20-ws out-interface=wg-s2s dst-address=10.1.10.10 protocol=tcp dst-port=443,445 comment=&quot;FW: WS peakontori serverisse&quot;
+add chain=forward action=accept in-interface=wg-s2s src-address-list=haldus comment=&quot;FW: peakontori ADM&quot;
+add chain=forward action=drop comment=&quot;FW: koik muu keelatud&quot;
+/ip firewall nat add chain=srcnat action=masquerade out-interface-list=WAN comment=&quot;NAT internetti&quot;
+
+# --- 7. Külalisvõrgu kiirusepiirang (FastTracki pole, sest see jätaks järjekorra vahele) ---
+/queue simple add name=gst-piirang target=vlan30-gst max-limit=10M/10M
+
+# --- 8. Ruuteri enda turvalisus ---
+/ip service
+set telnet disabled=yes
+set ftp disabled=yes
+set www disabled=yes
+set api disabled=yes
+set api-ssl disabled=yes
+set ssh available-from=10.1.10.0/24,10.2.10.0/24
+set winbox available-from=10.1.10.0/24,10.2.10.0/24
+/ip ssh set strong-crypto=yes
+/ip neighbor discovery-settings set discover-interface-list=ADM
+/tool mac-server set allowed-interface-list=none
+/tool mac-server mac-winbox set allowed-interface-list=ADM
+/tool mac-server ping set enabled=no
+/tool bandwidth-server set enabled=no
+/user add name=janre group=full password=&quot;&lt;PAROOL&gt;&quot;
+/user disable admin
+
+# --- 9. Aeg, varundus ja tunneli seire ---
+/system clock set time-zone-name=Europe/Tallinn
+/system ntp client set enabled=yes
+/system ntp client servers add address=ee.pool.ntp.org
+/system script add name=varukoopia policy=read,write,test source=&quot;/export file=varukoopia; :log info \&quot;varukoopia tehtud\&quot;&quot;
+/system scheduler add name=varukoopia-iga-oo start-time=03:00:00 interval=1d policy=read,write,test on-event=varukoopia
+/tool netwatch add host=10.255.0.1 interval=10s timeout=1s startup-delay=30s down-script=&quot;:log error \&quot;S2S tunnel maas\&quot;&quot; up-script=&quot;:log info \&quot;S2S tunnel uleval\&quot;&quot;
+
+# --- 10. Nüüd VLAN-filtreerimine sisse ---
+/interface bridge set bridge1 vlan-filtering=yes frame-types=admit-only-vlan-tagged
+:log info &quot;konfiguratsioon laaditud&quot;
+</code></pre></details>
+<details><summary>WireGuardi osapooled</summary><p><a href="r1-wireguard.rsc" download>r1-wireguard.rsc</a> · <a href="r2-wireguard.rsc" download>r2-wireguard.rsc</a></p><pre tabindex="0"><code># WireGuardi osapooled. Lae pärast põhifaili: /import r1-wireguard.rsc
+# Avaliku võtme näed teises ruuteris: /interface wireguard print
+
+/interface wireguard peers
+add interface=wg-s2s name=r2 public-key=&quot;&lt;R2-AVALIK-VOTI&gt;&quot; endpoint-address=198.51.100.20 endpoint-port=13231 allowed-address=10.255.0.2/32,10.2.0.0/16 persistent-keepalive=25s
+add interface=wg-kaugtoo name=janre-sulearvuti public-key=&quot;&lt;KAUGTOO-AVALIK-VOTI&gt;&quot; allowed-address=10.255.1.10/32
+
+# WireGuardi osapooled. Lae pärast põhifaili: /import r2-wireguard.rsc
+# Avaliku võtme näed teises ruuteris: /interface wireguard print
+
+/interface wireguard peers
+add interface=wg-s2s name=r1 public-key=&quot;&lt;R1-AVALIK-VOTI&gt;&quot; endpoint-address=203.0.113.10 endpoint-port=13231 allowed-address=10.255.0.1/32,10.1.0.0/16 persistent-keepalive=25s
+</code></pre></details>
+</main>
+<footer>© 2026 Janre Puuorg · <a href="../../#kontakt">Kontakt</a></footer>
+</body>
+</html>

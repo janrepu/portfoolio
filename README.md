@@ -2,6 +2,9 @@
 
 Staatiline leht: `index.html`, pildid kaustas `images/`, CV failis `Janre_Puuorg_CV.pdf`.
 
+Projektide dokumentatsioon on kaustas `projektid/`: `eesti-toode/` (kolme asukohaga võrk) ja `mikrotik/`
+(konfiguratsioonid, testitulemused ja juhend labori kordamiseks).
+
 ## Avaldamine GitHub Pagesis
 
 1. Loo GitHubis avalik repo (nt `portfoolio`) ja lae kõik selle kausta failid repo juurkausta.

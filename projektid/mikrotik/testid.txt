@@ -1,0 +1,47 @@
+# Testitulemused, RouterOS 7.25.3 (CHR), 29.12.2026
+# Veerud: tulemus, test, oodatud, tegelik
+DHCP pc1 10.1.20.199/24 gw=10.1.20.1 dns=10.1.20.1
+DHCP gst1 10.1.30.199/24 gw=10.1.30.1 dns=10.1.30.1
+DHCP pc2 10.2.20.199/24 gw=10.2.20.1 dns=10.2.20.1
+DHCP gst2 10.2.30.199/24 gw=10.2.30.1 dns=10.2.30.1
+OK   WS saab nime lahendada (DNS) | oodatud lubatud | tegelik lubatud
+OK   WS jõuab internetti | oodatud lubatud | tegelik lubatud
+OK   Külaline jõuab internetti | oodatud lubatud | tegelik lubatud
+OK   Külaline: DNS töötab | oodatud lubatud | tegelik lubatud
+OK   Külaline -> server 443 | oodatud keelatud | tegelik keelatud
+OK   Külaline -> WS arvuti ping | oodatud keelatud | tegelik keelatud
+OK   Külaline -> WS arvuti 8080 | oodatud keelatud | tegelik keelatud
+OK   Külaline -> harukontori server | oodatud keelatud | tegelik keelatud
+OK   Külaline -> ruuteri SSH | oodatud keelatud | tegelik keelatud
+OK   Külaline -> ruuteri Winbox | oodatud keelatud | tegelik keelatud
+OK   Külaline -> ruuteri SSH ADM aadressil | oodatud keelatud | tegelik keelatud
+OK   WS -> server 443 | oodatud lubatud | tegelik lubatud
+OK   WS -> server 445 | oodatud lubatud | tegelik lubatud
+OK   WS -> server 3389 | oodatud keelatud | tegelik keelatud
+OK   WS -> ruuteri SSH | oodatud keelatud | tegelik keelatud
+OK   ADM -> WS arvuti | oodatud lubatud | tegelik lubatud
+OK   ADM -> ruuteri SSH | oodatud lubatud | tegelik lubatud
+OK   ADM -> ruuteri Winbox | oodatud lubatud | tegelik lubatud
+OK   Tunnel: R1 ADM -> R2 ADM | oodatud lubatud | tegelik lubatud
+OK   Tunnel: harukontori WS -> server 443 | oodatud lubatud | tegelik lubatud
+OK   Tunnel: harukontori WS -> server 3389 | oodatud keelatud | tegelik keelatud
+OK   Tunnel: harukontori külaline -> server | oodatud keelatud | tegelik keelatud
+OK   Tunnel: harukontori WS -> peakontori WS | oodatud keelatud | tegelik keelatud
+OK   Tunnel: harukontori ADM -> peakontori server | oodatud keelatud | tegelik keelatud
+OK   Tunnel: peakontori ADM haldab R2 SSH-ga | oodatud lubatud | tegelik lubatud
+OK   Harukontor jõuab internetti | oodatud lubatud | tegelik lubatud
+OK   Kaugtöö -> server 443 | oodatud lubatud | tegelik lubatud
+OK   Kaugtöö -> server 3389 | oodatud keelatud | tegelik keelatud
+OK   Kaugtöö -> ruuteri SSH | oodatud keelatud | tegelik keelatud
+OK   Internet -> R1 SSH | oodatud keelatud | tegelik keelatud
+OK   Internet -> R1 Winbox | oodatud keelatud | tegelik keelatud
+OK   Internet -> R1 DNS | oodatud keelatud | tegelik keelatud
+OK   Internet -> R2 SSH | oodatud keelatud | tegelik keelatud
+33 / 33
+
+# Trunk-port ether5
+trunk VLAN 10 10.1.10.1 -> vastus, VLAN 10
+trunk VLAN 20 10.1.20.1 -> vastus, VLAN 20
+trunk VLAN 30 10.1.30.1 -> vastus, VLAN 30
+trunk VLAN 40 10.1.10.1 -> vastust pole
+trunk VLAN ilma sildita 10.1.10.1 -> vastust pole
