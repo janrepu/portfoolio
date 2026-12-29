@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolme asukohaga ettevõtte võrk · Janre Puuorg</title>
+<meta name="description" content="Võrguprojekt 150 töötajaga ettevõttele: topoloogia, VLAN-id, seadmed, kaabeldus, turvalisus, eelarve ja OPNsense näidislahendus.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f1c">
+<meta property="og:title" content="Kolme asukohaga ettevõtte võrk">
+<meta property="og:description" content="Võrguprojekt 150 töötajaga ettevõttele: topoloogia, VLAN-id, seadmed, kaabeldus, turvalisus, eelarve ja OPNsense näidislahendus.">
+<meta property="og:image" content="https://janre.ee/images/og.png">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../doc.css">
+</head>
+<body>
+<header><div><a href="../../">Janre Puuorg</a><a href="../../#projektid">← Kõik projektid</a></div></header>
+<main>
+<p class="eyebrow">Kooliprojekt · Arvutivõrgud · 11.2026</p>
+<h1>Kolme asukohaga ettevõtte võrk</h1>
+<p class="lead">Eesti Toode OÜ-l on 150 töötajat kolmes asukohas. Projekteerisin neile uue võrgu alates IP-plaanist kuni eelarveni ja ehitasin olulisemad osad Proxmoxis läbi.</p>
+<div class="tbl"><table><thead><tr><th>Asukoht</th><th>Töötajaid</th><th>Kirjeldus</th></tr></thead><tbody><tr><td>Käbi tn 1, Elva</td><td>95</td><td>peakontor, serverid ja avalik veebiserver</td></tr>
+<tr><td>Käbi tn 3, Elva</td><td>15</td><td>kontor peakontori vaateväljas</td></tr>
+<tr><td>Kolmas asukoht</td><td>40</td><td>kaugem kontor, ühendus üle interneti</td></tr></tbody></table></div>
+
+<h2>Topoloogia</h2>
+<figure><div class="svgbox"><svg viewBox="0 0 800 330" role="img" aria-label="Kolm asukohta: peakontor ühendub Käbi tn 3 kontoriga raadiolingi ja IPseciga, kolmanda asukohaga IPseciga üle interneti"><path class="t" d="M270 85H530"/><text class="a" x="400" y="74">60 GHz raadiolink + IPsec</text><path class="t" d="M220 126L470 230"/><text class="a" x="425" y="172">IPsec üle interneti</text><path d="M110 126V230"/><text x="152" y="182">OpenVPN</text><rect x="30" y="44" width="240" height="82" rx="6" class="k"/><text class="h" x="150.0" y="66">FW1 · Käbi tn 1</text><text x="150.0" y="84">ADM · WS · GST · DMZ</text><text x="150.0" y="101">95 töötajat · Telia</text><rect x="530" y="44" width="240" height="82" rx="6" class="k"/><text class="h" x="650.0" y="66">FW2 · Käbi tn 3</text><text x="650.0" y="84">ADM · WS · GST</text><text x="650.0" y="101">15 töötajat · Elisa</text><rect x="410" y="230" width="240" height="82" rx="6" class="k"/><text class="h" x="530.0" y="252">FW3 · kolmas asukoht</text><text x="530.0" y="270">ADM · WS · GST</text><text x="530.0" y="287">40 töötajat</text><rect x="30" y="230" width="180" height="62" rx="6"/><text class="h" x="120.0" y="252">KAUGTÖÖTAJAD</text><text x="120.0" y="270">TOTP</text></svg></div><figcaption>Igas asukohas oma OPNsense tulemüür.</figcaption></figure>
+
+<h2>VLAN-id ja IP-plaan</h2>
+<div class="tbl"><table><thead><tr><th>Võrk</th><th>Kes seal on</th><th class="ip">Käbi tn 1</th></tr></thead><tbody><tr><td>ADM · VLAN 10</td><td>serverid, seadmete haldus</td><td class="ip">10.11.10.0/24</td></tr>
+<tr><td>WS · VLAN 20</td><td>töötajate arvutid, telefonid, printerid</td><td class="ip">10.11.20.0/23</td></tr>
+<tr><td>GST · VLAN 30</td><td>külalised ja nutiseadmed</td><td class="ip">10.11.30.0/24</td></tr>
+<tr><td>DMZ · VLAN 40</td><td>avalik veebiserver</td><td class="ip">10.11.40.0/24</td></tr></tbody></table></div>
+
+<h2>Seadmete valik</h2>
+<p>Nõue oli IPsec VPN vähemalt 500 Mbit/s. Võrdlesin kahte tulemüüri ja valisin <strong>Deciso DEC750</strong>: jõudlust on piisavalt ja iga-aastast litsentsitasu pole.</p>
+<div class="tbl"><table><thead><tr><th>Näitaja</th><th>Deciso DEC750</th><th>FortiGate 60F</th></tr></thead><tbody><tr><td>IPsec VPN</td><td>1,2 Gbit/s</td><td>6,5 Gbit/s</td></tr>
+<tr><td>IDS/IPS</td><td>Suricata, sisseehitatud</td><td>FortiGuard IPS</td></tr>
+<tr><td>Litsentsitasu</td><td>puudub</td><td>iga-aastane</td></tr>
+<tr><td>Hind (hinnanguline)</td><td>u 1300 €</td><td>u 700 € + litsents</td></tr></tbody></table></div>
+<ul>
+<li><strong>Kolmas asukoht:</strong> odavam DEC740, sama tarkvara.</li>
+<li><strong>Kommutaatorid:</strong> UniFi USW-Pro-24-PoE, 400 W PoE ja 10G üleslingid.</li>
+<li><strong>WiFi:</strong> U6-Pro. Töötajad logivad sisse domeenikontoga (RADIUS), külalised saavad ainult interneti.</li>
+</ul>
+
+<h2>Kaabeldus ja raadiolink</h2>
+<p>Käbi tn 3 kontorisse tuleb 16 võrgupesa ja 2 pääsupunkti, kokku 18 kaablit ühte sidekappi. Cat6 kaablit on vaja umbes 240 m ja varu, seega piisab ühest 305 m kastist. Hooneid ühendab MikroTik nRAY 60 GHz raadiolink kiirusega 2 Gbit/s.</p>
+<figure><a href="../../images/net-ruumiplaan.png"><img src="../../images/net-ruumiplaan.png" alt="Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed" width="1522" height="1317" loading="lazy"></a><figcaption>Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed</figcaption></figure>
+
+<h2>Turvalisus</h2>
+<ul>
+<li><strong>Tulemüür:</strong> internetist pääseb sisse ainult veebiserverisse ja VPN-i. Külalisvõrgust saab ainult internetti ja DMZ ei algata ühendusi sisevõrku.</li>
+<li><strong>Kaugtöö:</strong> OpenVPN sertifikaadi, domeenikonto ja ühekordse koodiga.</li>
+<li><strong>Sissetungituvastus:</strong> Suricata WAN-liidesel, alguses ainult tuvastus, hiljem ka blokeerimine.</li>
+</ul>
+
+<h2>Töökindlus ja seire</h2>
+<ul>
+<li>Kaks internetipakkujat. Raadiolingi rikkel läheb liiklus IPseciga üle interneti.</li>
+<li>Varuseadmed peakontoris, UPS-id ja konfiguratsiooni varukoopiad teises asukohas.</li>
+<li>Zabbix jälgib seadmeid ja tunneleid, Monit taaskäivitab teenuse ja saadab e-kirja.</li>
+<li>Riskianalüüs: 10 riski koos vastumeetmetega.</li>
+</ul>
+
+<h2>Näidislahendus Proxmoxis</h2>
+<p>Ehitasin kaks OPNsense'i ruuterit ja proovisin läbi tulemüüri, IPseci, OpenVPN-i ja Suricata. Labori aadressid erinevad IP-plaanist.</p>
+<figure><a href="../../images/net-tulemyyr.png"><img src="../../images/net-tulemyyr.png" alt="Tulemüür: külalisvõrk ei pääse teistesse võrkudesse, internet on lubatud" width="1293" height="555" loading="lazy"></a><figcaption>Tulemüür: külalisvõrk ei pääse teistesse võrkudesse, internet on lubatud</figcaption></figure>
+<figure><a href="../../images/net-ipsec.png"><img src="../../images/net-ipsec.png" alt="IPsec: asukohtade vaheline tunnel on üleval" width="1293" height="555" loading="lazy"></a><figcaption>IPsec: asukohtade vaheline tunnel on üleval</figcaption></figure>
+<figure><a href="../../images/net-openvpn.png"><img src="../../images/net-openvpn.png" alt="OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini" width="1293" height="555" loading="lazy"></a><figcaption>OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini</figcaption></figure>
+<figure><a href="../../images/net-ids.png"><img src="../../images/net-ids.png" alt="Suricata on sisse lülitatud" width="1293" height="555" loading="lazy"></a><figcaption>Suricata on sisse lülitatud</figcaption></figure>
+
+<h2>Eelarve</h2>
+<div class="tbl"><table><thead><tr><th>Kulu</th><th class="r">Summa</th></tr></thead><tbody><tr><td>Seadmed: tulemüürid, kommutaatorid, pääsupunktid, link, UPS-id</td><td class="r">14 245 €</td></tr>
+<tr><td>Käbi tn 3 kaabeldus ja lingi paigaldus</td><td class="r">1 815 €</td></tr>
+<tr><td>Paigaldus Käbi tn 1 ja kolmandas asukohas</td><td class="r">360 €</td></tr>
+<tr><td>Seadistustööd</td><td class="r">4 200 €</td></tr>
+<tr><td>Dokumenteerimine</td><td class="r">600 €</td></tr></tbody><tfoot><tr><td>Kokku koos käibemaksuga</td><td class="r">21 220 €</td></tr></tfoot></table></div>
+<p>Tarkvara (OPNsense, UniFi Network, Zabbix) on tasuta.</p>
+
+<h2>Mida edasi</h2>
+<p>Järgmine samm oleks kaks tulemüüri kõrgkäideldavuse režiimis (CARP), et ühe rike ei katkestaks tööd.</p>
+</main>
+<footer>© 2026 Janre Puuorg · <a href="../../#kontakt">Kontakt</a></footer>
+</body>
+</html>

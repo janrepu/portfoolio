@@ -167,6 +167,8 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .more:hover { border-color: var(--accent); }
 .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+.doc { align-self: flex-start; }
+
 .flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 16px transparent; } }
 
@@ -328,7 +330,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     <div class="stat" role="listitem"><b>5</b><span>WiFi-pääsupunkti paigaldatud ja seadistatud</span></div>
     <div class="stat" role="listitem"><b>50</b><span>võrgupesa märgistatud ja kaardistatud</span></div>
     <div class="stat" role="listitem"><b>4</b><span>asutuse võrguseadmed kaardistatud</span></div>
-    <div class="stat" role="listitem"><b>2</b><span>valminud taristuprojekti, Windows ja Linux</span></div>
+    <div class="stat" role="listitem"><b>3</b><span>valminud kooliprojekti: Windows, Linux ja võrk</span></div>
   </div>
 
   <section id="kogemus">
@@ -392,7 +394,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     <div class="rail"><b>02</b>projektid</div>
     <div class="body">
       <h2>Projektid</h2>
-      <p class="intro">Koolis virtuaalkeskkonnas ehitatud ettevõtte taristud, algusest lõpuni ise seadistatud ja testitud.</p>
+      <p class="intro">Koolis projekteeritud ja virtuaalkeskkonnas ehitatud ettevõtte taristud ning MikroTiku labor.</p>
       <article class="card" id="p-win" data-name="Windowsi domeen ja failiserver">
         <div class="eyebrow">Windows Server · Active Directory</div>
         <h3 style="font-size:1.5rem">Ettevõtte kasutajate ja ligipääsude haldus</h3>
@@ -476,18 +478,79 @@ dialog.cv[open] { display: flex; flex-direction: column; }
         </div>
       </article>
       <article class="card" id="p-net" data-name="Kolme asukohaga ettevõtte võrk">
-        <div class="eyebrow">Võrguprojekt · OPNsense <span class="tag">töös</span></div>
+        <div class="eyebrow">Võrguprojekt · OPNsense</div>
         <h3 style="font-size:1.5rem">Kolme asukohaga ettevõtte arvutivõrk</h3>
-        <p>Turvaline ja töökindel võrk 150 töötajaga ettevõttele: loogiline topoloogia, IP-aadresside plaan, seadmete valik, kaabeldus, eelarve ja riskianalüüs.</p>
+        <p>Turvaline ja töökindel võrk 150 töötajaga ettevõttele, projekteeritud IP-plaanist eelarveni. Olulisemad osad on Proxmoxis läbi ehitatud.</p>
         <ul class="did">
-          <li>OPNsense ruuterid ja tulemüürireeglid igas asukohas</li>
-          <li>VLAN-id: haldus, tööjaamad, külalised, DMZ</li>
-          <li>OpenVPN kaugtööks ja kontoritevaheline IPsec-tunnel</li>
-          <li>Sissetungituvastus ja seire</li>
+          <li>Neli eraldatud võrku: haldus, tööjaamad, külalised ja DMZ</li>
+          <li>IPsec-tunnel asukohtade vahel ja OpenVPN kaugtööks, mõlemad kahe OPNsense'i ruuteriga testitud</li>
+          <li>Kontori kaabeldusplaan: 16 võrgupesa, 2 pääsupunkti ja 60 GHz raadiolink hoonete vahel</li>
+          <li>Seadmete võrdlus, 10 riski analüüs ja eelarve <strong>21 220 €</strong></li>
         </ul>
         <ul class="chips" aria-label="Kasutatud tehnoloogiad">
-          <li>OPNsense</li><li>VLAN</li><li>OpenVPN</li><li>IPsec</li><li>IDS</li><li>IP-plaan</li>
+          <li>OPNsense</li><li>VLAN</li><li>IPsec</li><li>OpenVPN</li><li>Suricata</li><li>Proxmox</li><li>IP-plaan</li><li>Kaabeldus</li>
         </ul>
+        <figure class="topo" data-on="projekteeritud">
+          <figcaption><span>$ topoloogia</span> kolm asukohta</figcaption>
+          <div class="topo-scroll"><svg class="topo-svg" viewBox="0 0 720 236" role="img" aria-label="kolm asukohta"><text class="t-dim" x="360.0" y="14" text-anchor="middle">▲ internet (Telia)</text><line class="t-wire" x1="360.0" y1="20" x2="360.0" y2="34"/><rect class="t-router" x="265.0" y="34" width="190" height="50" rx="6"/><text class="t-name" x="360.0" y="55" text-anchor="middle">FW1 · KÄBI TN 1</text><text class="t-dim" x="360.0" y="73" text-anchor="middle">peakontor · 95 töötajat</text><line class="t-wire" x1="360.0" y1="84" x2="360.0" y2="118"/><line class="t-bus" x1="72.0" y1="118" x2="648.0" y2="118"/><text class="t-acc" x="648.0" y="108" text-anchor="end">IPsec · OpenVPN</text><line class="t-wire" x1="72.0" y1="118" x2="72.0" y2="146"/><circle class="t-port" cx="72.0" cy="118" r="3.5"/><rect class="t-node" x="20.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="72.0" y="168" text-anchor="middle">FW2</text><text class="t-dim" x="72.0" y="187" text-anchor="middle">60 GHz + IPsec</text><text class="t-acc" x="72.0" y="206" text-anchor="middle">Käbi tn 3</text><line class="t-wire" x1="264.0" y1="118" x2="264.0" y2="146"/><circle class="t-port" cx="264.0" cy="118" r="3.5"/><rect class="t-node" x="212.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="264.0" y="168" text-anchor="middle">FW3</text><text class="t-dim" x="264.0" y="187" text-anchor="middle">IPsec</text><text class="t-acc" x="264.0" y="206" text-anchor="middle">3. asukoht</text><line class="t-wire" x1="456.0" y1="118" x2="456.0" y2="146"/><circle class="t-port" cx="456.0" cy="118" r="3.5"/><rect class="t-node" x="404.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="456.0" y="168" text-anchor="middle">KAUGTÖÖ</text><text class="t-dim" x="456.0" y="187" text-anchor="middle">OpenVPN</text><text class="t-acc" x="456.0" y="206" text-anchor="middle">TOTP</text><line class="t-wire" x1="648.0" y1="118" x2="648.0" y2="146"/><circle class="t-port" cx="648.0" cy="118" r="3.5"/><rect class="t-node" x="596.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="648.0" y="168" text-anchor="middle">VEEB</text><text class="t-dim" x="648.0" y="187" text-anchor="middle">veebiserver</text><text class="t-acc" x="648.0" y="206" text-anchor="middle">DMZ</text></svg></div>
+        </figure>
+        <div class="shots">
+          <figure class="shot">
+            <button type="button" data-full="images/net-ruumiplaan.png" data-cap="Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed" aria-label="Ava suuremalt: Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed"><img src="images/net-ruumiplaan.png" alt="Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed" loading="lazy"></button>
+            <figcaption>Käbi tn 3 ruumiplaan: sidekapp, võrgupesad, pääsupunktid ja kaabliteed</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/net-tulemyyr.png" data-cap="Tulemüür: külalisvõrk ei pääse teistesse võrkudesse" aria-label="Ava suuremalt: Tulemüür: külalisvõrk ei pääse teistesse võrkudesse"><img src="images/net-tulemyyr.png" alt="Tulemüür: külalisvõrk ei pääse teistesse võrkudesse" loading="lazy"></button>
+            <figcaption>Tulemüür: külalisvõrk ei pääse teistesse võrkudesse</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/net-ipsec.png" data-cap="IPsec: asukohtade vaheline tunnel on üleval" aria-label="Ava suuremalt: IPsec: asukohtade vaheline tunnel on üleval"><img src="images/net-ipsec.png" alt="IPsec: asukohtade vaheline tunnel on üleval" loading="lazy"></button>
+            <figcaption>IPsec: asukohtade vaheline tunnel on üleval</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/net-openvpn.png" data-cap="OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini" aria-label="Ava suuremalt: OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini"><img src="images/net-openvpn.png" alt="OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini" loading="lazy"></button>
+            <figcaption>OpenVPN: kaugtöötaja ühendub ja jõuab ADM-võrgu serverini</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/net-ids.png" data-cap="Suricata sissetungituvastus on sisse lülitatud" aria-label="Ava suuremalt: Suricata sissetungituvastus on sisse lülitatud"><img src="images/net-ids.png" alt="Suricata sissetungituvastus on sisse lülitatud" loading="lazy"></button>
+            <figcaption>Suricata sissetungituvastus on sisse lülitatud</figcaption>
+          </figure>
+        </div>
+        <a class="btn doc" href="projektid/eesti-toode/">Vaata kogu projekti →</a>
+      </article>
+      <article class="card" id="p-mikrotik" data-name="Kahe kontori võrk MikroTikuga">
+        <div class="eyebrow">Labor · MikroTik RouterOS 7</div>
+        <h3 style="font-size:1.5rem">Kahe kontori võrk MikroTikuga</h3>
+        <p>Peakontor ja harukontor on ühendatud krüpteeritud tunneliga. Töötajad, haldus ja külalised on eraldi võrkudes ning kaugtöötaja pääseb ainult vajaliku serverini.</p>
+        <ul class="did">
+          <li>VLAN-id ühel bridge'il, igal võrgul oma DHCP</li>
+          <li>WireGuard kontorite vahel ja kaugtööks</li>
+          <li>Tulemüür, mis lubab ainult kirjas olevad ühendused; haldus ainult ADM-võrgust</li>
+          <li><strong>33 ligipääsutesti</strong>, lisaks katkestuse ja taaskäivituse proovid</li>
+          <li>Konfiguratsioonifailid ja juhend, millega saab labori ise üles panna</li>
+        </ul>
+        <ul class="chips" aria-label="Kasutatud tehnoloogiad">
+          <li>MikroTik</li><li>RouterOS 7</li><li>VLAN</li><li>WireGuard</li><li>Tulemüür</li><li>NAT</li><li>DHCP</li><li>Queues</li>
+        </ul>
+        <figure class="topo">
+          <figcaption><span>$ topoloogia</span> R1-Kontor</figcaption>
+          <div class="topo-scroll"><svg class="topo-svg" viewBox="0 0 720 236" role="img" aria-label="R1-Kontor"><text class="t-dim" x="360.0" y="14" text-anchor="middle">▲ internet</text><line class="t-wire" x1="360.0" y1="20" x2="360.0" y2="34"/><rect class="t-router" x="265.0" y="34" width="190" height="50" rx="6"/><text class="t-name" x="360.0" y="55" text-anchor="middle">R1 · KONTOR</text><text class="t-dim" x="360.0" y="73" text-anchor="middle">ruuter · tulemüür</text><line class="t-wire" x1="360.0" y1="84" x2="360.0" y2="118"/><line class="t-bus" x1="72.0" y1="118" x2="648.0" y2="118"/><text class="t-acc" x="648.0" y="108" text-anchor="end">VLAN 10 / 20 / 30 · WireGuard</text><line class="t-wire" x1="72.0" y1="118" x2="72.0" y2="146"/><circle class="t-port" cx="72.0" cy="118" r="3.5"/><rect class="t-node" x="20.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="72.0" y="168" text-anchor="middle">ADM</text><text class="t-dim" x="72.0" y="187" text-anchor="middle">server, haldus</text><text class="t-acc" x="72.0" y="206" text-anchor="middle">VLAN 10</text><line class="t-wire" x1="216.0" y1="118" x2="216.0" y2="146"/><circle class="t-port" cx="216.0" cy="118" r="3.5"/><rect class="t-node" x="164.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="216.0" y="168" text-anchor="middle">WS</text><text class="t-dim" x="216.0" y="187" text-anchor="middle">tööjaamad</text><text class="t-acc" x="216.0" y="206" text-anchor="middle">VLAN 20</text><line class="t-wire" x1="360.0" y1="118" x2="360.0" y2="146"/><circle class="t-port" cx="360.0" cy="118" r="3.5"/><rect class="t-node" x="308.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="360.0" y="168" text-anchor="middle">GST</text><text class="t-dim" x="360.0" y="187" text-anchor="middle">külalised</text><text class="t-acc" x="360.0" y="206" text-anchor="middle">VLAN 30</text><line class="t-wire" x1="504.0" y1="118" x2="504.0" y2="146"/><circle class="t-port" cx="504.0" cy="118" r="3.5"/><rect class="t-node" x="452.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="504.0" y="168" text-anchor="middle">R2</text><text class="t-dim" x="504.0" y="187" text-anchor="middle">harukontor</text><text class="t-acc" x="504.0" y="206" text-anchor="middle">WireGuard</text><line class="t-wire" x1="648.0" y1="118" x2="648.0" y2="146"/><circle class="t-port" cx="648.0" cy="118" r="3.5"/><rect class="t-node" x="596.0" y="146" width="104" height="74" rx="6"/><text class="t-name" x="648.0" y="168" text-anchor="middle">KAUGTÖÖ</text><text class="t-dim" x="648.0" y="187" text-anchor="middle">sülearvuti</text><text class="t-acc" x="648.0" y="206" text-anchor="middle">WireGuard</text></svg></div>
+        </figure>
+        <div class="shots">
+          <figure class="shot">
+            <button type="button" data-full="images/mt-tulemyyr.png" data-cap="R1 tulemüür: lubatud on ainult kirjas olevad ühendused" aria-label="Ava suuremalt: R1 tulemüür: lubatud on ainult kirjas olevad ühendused"><img src="images/mt-tulemyyr.png" alt="R1 tulemüür: lubatud on ainult kirjas olevad ühendused" loading="lazy"></button>
+            <figcaption>R1 tulemüür: lubatud on ainult kirjas olevad ühendused</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/mt-vlan.png" data-cap="VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme" aria-label="Ava suuremalt: VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme"><img src="images/mt-vlan.png" alt="VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme" loading="lazy"></button>
+            <figcaption>VLAN-ide tabel: igal pordil oma võrk, ether5 kannab kõiki kolme</figcaption>
+          </figure>
+          <figure class="shot">
+            <button type="button" data-full="images/mt-wireguard.png" data-cap="WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti" aria-label="Ava suuremalt: WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti"><img src="images/mt-wireguard.png" alt="WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti" loading="lazy"></button>
+            <figcaption>WireGuardi osapooled: harukontor ja kaugtöötaja sülearvuti</figcaption>
+          </figure>
+        </div>
+        <a class="btn doc" href="projektid/mikrotik/">Dokumentatsioon ja konfiguratsioon →</a>
       </article>
     </div>
   </section>
@@ -532,7 +595,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       <h2>Oskused</h2>
       <p class="skill-hint" id="skill-hint" aria-live="polite">Vali oskus, et näha, kus ma seda kasutanud olen.</p>
       <div class="skills">
-        <div><h3>Võrgud</h3><ul class="chips"><li><button type="button" class="skill" data-p="p-linux p-net">OPNsense</button></li><li><button type="button" class="skill" data-p="t-kohila">Ubiquiti UniFi</button></li><li><button type="button" class="skill" data-p="p-win">DHCP</button></li><li><button type="button" class="skill" data-p="p-win p-linux">DNS</button></li><li><button type="button" class="skill" data-p="p-win">NAT</button></li><li><button type="button" class="skill" data-p="p-net">VLAN</button></li><li><button type="button" class="skill" data-p="p-net">VPN</button></li><li><button type="button" class="skill" data-p="t-kohila">Kaabeldus</button></li></ul></div>
+        <div><h3>Võrgud</h3><ul class="chips"><li><button type="button" class="skill" data-p="p-linux p-net">OPNsense</button></li><li><button type="button" class="skill" data-p="p-mikrotik">MikroTik</button></li><li><button type="button" class="skill" data-p="t-kohila">Ubiquiti UniFi</button></li><li><button type="button" class="skill" data-p="p-win">DHCP</button></li><li><button type="button" class="skill" data-p="p-win p-linux">DNS</button></li><li><button type="button" class="skill" data-p="p-win">NAT</button></li><li><button type="button" class="skill" data-p="p-net p-mikrotik">VLAN</button></li><li><button type="button" class="skill" data-p="p-net p-mikrotik">VPN</button></li><li><button type="button" class="skill" data-p="t-kohila p-net">Kaabeldus</button></li></ul></div>
         <div><h3>Süsteemid</h3><ul class="chips"><li><button type="button" class="skill" data-p="p-win">Windows Server</button></li><li><button type="button" class="skill" data-p="p-win p-linux">Windows 11</button></li><li><button type="button" class="skill" data-p="p-linux">Linux</button></li></ul></div>
         <div><h3>Haldus</h3><ul class="chips"><li><button type="button" class="skill" data-p="p-win p-linux">Active Directory</button></li><li><button type="button" class="skill" data-p="p-win p-linux">Rühmapoliitikad</button></li><li><button type="button" class="skill" data-p="p-win p-linux">Failiserver</button></li><li><button type="button" class="skill" data-p="p-linux">Samba AD</button></li><li><button type="button" class="skill" data-p="p-linux">LDAP</button></li></ul></div>
         <div><h3>Virtualiseerimine</h3><ul class="chips"><li><button type="button" class="skill" data-p="p-linux">Proxmox</button></li><li><button type="button" class="skill" data-p="p-win">Xen Orchestra</button></li><li>VMware</li></ul></div>
@@ -630,7 +693,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
         </ul></div>
       <div class="cv-row"><span class="t">Infosüsteem ettevõttele Eesti AS · Linux/BSD</span><span class="d">2026</span>
         <ul><li>OPNsense tulemüür, Samba AD domeenikontroller ja failiserver; Windows 11 tööjaam ning Wiki.js, Nextcloud ja Rocket.Chat AD kontodega üle LDAP-i.</li></ul></div>
-      <div class="cv-row"><span class="t">Kolme asukohaga ettevõtte võrk · OPNsense</span><span class="d">töös</span>
+      <div class="cv-row"><span class="t">Kolme asukohaga ettevõtte võrk · OPNsense</span><span class="d">2026</span>
         <ul><li>IP-plaan, VLAN-id, seadmete valik, eelarve ja riskianalüüs; näidislahendus tulemüürireeglite, OpenVPN-i ja IPsec-iga.</li></ul></div>
     </div>
     <div class="cv-sec">
@@ -645,7 +708,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     <div class="cv-sec">
       <h3>Oskused</h3>
       <dl class="cv-kv">
-        <dt>Võrgud</dt><dd>OPNsense, Ubiquiti UniFi, DHCP, DNS, NAT, VLAN, VPN, kaabeldus</dd>
+        <dt>Võrgud</dt><dd>OPNsense, MikroTik, Ubiquiti UniFi, DHCP, DNS, NAT, VLAN, VPN, kaabeldus</dd>
         <dt>Süsteemid</dt><dd>Windows Server, Windows 11, Linux</dd>
         <dt>Haldus</dt><dd>Active Directory, Samba AD, LDAP, rühmapoliitikad, failiserver</dd>
         <dt>Virtualiseerimine</dt><dd>Proxmox, Xen Orchestra, VMware</dd>
@@ -909,10 +972,10 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   function start(topo) {
     topo.started = true; topo.running = false;
     clearTimeout(topo.timer); clearPackets(topo);
-    if (still) { topo.anims.forEach(function (a) { a.finish(); }); setStatus(topo, 'töötab', true); return; }
+    if (still) { topo.anims.forEach(function (a) { a.finish(); }); setStatus(topo, topo.fig.dataset.on || 'töötab', true); return; }
     topo.anims.forEach(function (a) { a.currentTime = 0; a.play(); });
     setStatus(topo, 'käivitub…');
-    topo.timer = setTimeout(function () { topo.running = true; topo.next = 0; setStatus(topo, 'töötab', true); }, topo.duration);
+    topo.timer = setTimeout(function () { topo.running = true; topo.next = 0; setStatus(topo, topo.fig.dataset.on || 'töötab', true); }, topo.duration);
   }
 
   // paketid: päring ruuterist serverisse (tsüaan), vastus tagasi (roheline)
