@@ -57,9 +57,10 @@ ul { margin: 0; }
 .nav { display: flex; align-items: center; gap: 26px; }
 .nav a { font-size: 0.9rem; color: var(--muted); text-decoration: none; transition: color .15s; }
 .nav a:hover, .nav a.active { color: var(--fg); }
+.nav a.active, .subnav a.active { text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 6px; }
 .nav .nav-cv { color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 12px; }
 .nav .nav-cv:hover { border-color: var(--accent); }
-.nav .m-only { display: none; }
+.subnav { display: none; }
 
 /* Buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -74,7 +75,8 @@ ul { margin: 0; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; align-items: center; padding-block: 88px 56px; }
 .hero-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .avail { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
-.avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+.avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); animation: link 3.2s steps(1, end) infinite; }
+@keyframes link { 0% { opacity: 1; } 4% { opacity: .25; } 7% { opacity: 1; } 10% { opacity: .3; } 12% { opacity: 1; } 46% { opacity: 1; } 49% { opacity: .25; } 52% { opacity: 1; } 71% { opacity: .3; } 73% { opacity: 1; } }
 h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); letter-spacing: -0.035em; }
 .role { font-family: var(--display); font-weight: 500; font-size: clamp(1.25rem, 2.6vw, 1.6rem); color: var(--accent); letter-spacing: -0.01em; }
 .lead { max-width: 58ch; color: var(--muted); font-size: 1.125rem; }
@@ -133,7 +135,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 
 /* Projects */
 .topo { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); overflow: hidden; }
-.topo figcaption { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.topo figcaption { display: flow-root; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .topo figcaption span { color: var(--accent); margin-right: 6px; }
 .topo-scroll { overflow-x: auto; padding: 14px; }
 .topo-svg { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--mono); }
@@ -146,6 +148,11 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .topo-svg .t-port { fill: var(--accent); }
 .topo-svg .t-node { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.2; }
 .topo-svg .t-router { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.topo-svg .t-led { fill: var(--ok); }
+.topo-svg .pk-halo { opacity: .22; }
+.topo figcaption .st { float: right; font-style: normal; color: var(--faint); }
+.topo figcaption .st.on { color: var(--ok); }
+.topo-svg--v { display: none; min-width: 0; max-width: 420px; margin-inline: auto; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -154,6 +161,11 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
 .shot button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .shot figcaption { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+.shots.compact { grid-template-columns: minmax(0, 1fr); }
+.shots.compact .shot:nth-child(n+2) { display: none; }
+.more { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 7px; font: 500 0.9rem/1 var(--body); border: 1px solid var(--line-2); color: var(--fg); background: transparent; cursor: pointer; transition: border-color .15s; }
+.more:hover { border-color: var(--accent); }
+.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 16px transparent; } }
@@ -235,8 +247,12 @@ dialog.cv[open] { display: flex; flex-direction: column; }
 @media (max-width: 720px) {
   .wrap { padding-inline: 16px; }
   .nav { gap: 14px; }
-  .nav a:not(.nav-cv):not(.m-only) { display: none; }
-  .nav .m-only { display: inline; }
+  .nav a:not(.nav-cv) { display: none; }
+  .subnav { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; padding: 0 16px 2px; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a { flex: none; display: flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+  .subnav a.active { color: var(--fg); }
+  main [id] { scroll-margin-top: 108px; }
   section { grid-template-columns: minmax(0, 1fr); padding-block: 52px; gap: 12px; }
   .rail { padding-top: 0; }
   .card { padding: 20px; }
@@ -248,10 +264,13 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   .cv-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cv-kv dd { margin-bottom: 8px; }
   dialog.viewer .cap { flex-direction: column; align-items: stretch; }
+  .topo-svg--w { display: none; }
+  .topo-svg--v { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .flash { animation: none; }
+  .avail i { animation: none; }
   .btn, .toast, .shot button { transition: none; }
 }
 </style>
@@ -267,10 +286,17 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       <a href="#oskused">Oskused</a>
       <a href="#minust">Minust</a>
       <a href="#kontakt">Kontakt</a>
-      <a class="m-only" href="#kontakt">Kontakt</a>
       <a class="nav-cv" href="Janre_Puuorg_CV.pdf" data-cv>CV</a>
     </nav>
   </div>
+  <nav class="subnav" aria-label="Jaotised">
+    <a href="#kogemus">Kogemus</a>
+    <a href="#projektid">Projektid</a>
+    <a href="#veaotsing">Veaotsing</a>
+    <a href="#oskused">Oskused</a>
+    <a href="#minust">Minust</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
 </header>
 
 <main class="wrap" id="top">
@@ -291,6 +317,7 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       <dl>
         <div><dt>Praktika</dt><dd>Kohila Vallavalitsus<span>IT-praktikant, alates 11.2026</span></dd></div>
         <div><dt>Õpingud</dt><dd>Tartu Rakenduslik Kolledž<span>IT-süsteemide spetsialist, 2024 –</span></dd></div>
+        <div><dt>Sertifikaat</dt><dd>MikroTik MTCNA<span>Certified Network Associate, 11.2026</span></dd></div>
         <div><dt>Fookus</dt><dd>Arvutivõrgud, WiFi, Windows Server, Linux</dd></div>
         <div><dt>Otsin</dt><dd>Tööd IT-toes, süsteemi- või võrguhalduses</dd></div>
       </dl>
@@ -533,6 +560,11 @@ dialog.cv[open] { display: flex; flex-direction: column; }
           <span class="when">2015 – 2024</span>
           <div><h3>Kohila Gümnaasium</h3></div>
         </div>
+        <p class="label" style="margin:28px 0 6px">Sertifikaadid</p>
+        <div class="other-row">
+          <span class="when">11.2026</span>
+          <div><h3>MikroTik MTCNA <span>· Certified Network Associate</span></h3><p>Nr 2611NA4707, kehtib kuni 11.2029. <a href="Janre_Puuorg_MTCNA.pdf" target="_blank" rel="noopener">Vaata sertifikaati (PDF)</a></p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -607,6 +639,10 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       <div class="cv-row"><span class="t">Kohila Gümnaasium</span><span class="d">2015 – 2024</span></div>
     </div>
     <div class="cv-sec">
+      <h3>Sertifikaadid</h3>
+      <div class="cv-row"><span class="t">MikroTik MTCNA · Certified Network Associate</span><span class="d">11.2026</span></div>
+    </div>
+    <div class="cv-sec">
       <h3>Oskused</h3>
       <dl class="cv-kv">
         <dt>Võrgud</dt><dd>OPNsense, Ubiquiti UniFi, DHCP, DNS, NAT, VLAN, VPN, kaabeldus</dd>
@@ -634,12 +670,26 @@ dialog.cv[open] { display: flex; flex-direction: column; }
     img.src = b.dataset.full; img.alt = b.dataset.cap; cap.textContent = b.dataset.cap;
     cnt.textContent = (gi + 1) + ' / ' + group.length;
   }
+  function openGroup(btns, i) {
+    group = btns; show(i);
+    if (d.showModal) d.showModal();
+  }
+  function moreLabel(n) { return '+ ' + n + (n === 1 ? ' pilt' : ' pilti'); }
   document.querySelectorAll('.shot button').forEach(function (b) {
     b.addEventListener('click', function () {
-      group = Array.prototype.slice.call(b.closest('.shots').querySelectorAll('button'));
-      show(group.indexOf(b));
-      if (d.showModal) d.showModal();
+      var btns = Array.prototype.slice.call(b.closest('.shots').querySelectorAll('.shot button'));
+      openGroup(btns, btns.indexOf(b));
     });
+  });
+  // projektides üks suur pilt, ülejäänud nupu taga
+  document.querySelectorAll('#projektid .shots').forEach(function (sh) {
+    var btns = Array.prototype.slice.call(sh.querySelectorAll('.shot button'));
+    if (btns.length < 2) return;
+    sh.classList.add('compact');
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'more'; more.textContent = moreLabel(btns.length - 1);
+    more.addEventListener('click', function () { openGroup(btns, 1); });
+    sh.after(more);
   });
   document.getElementById('viewer-prev').addEventListener('click', function () { show(gi - 1); });
   document.getElementById('viewer-next').addEventListener('click', function () { show(gi + 1); });
@@ -659,11 +709,18 @@ dialog.cv[open] { display: flex; flex-direction: column; }
   cv.addEventListener('click', function (e) { if (e.target === cv) cv.close(); });
 
   // aktiivne menüülink
-  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .subnav a'));
+  var row = document.querySelector('.subnav'), last = null;
   function onScroll() {
     var cur = null;
     document.querySelectorAll('main section').forEach(function (s) { if (s.getBoundingClientRect().top < 140) cur = s.id; });
     links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+    if (cur !== last) {
+      last = cur;
+      // telefoni reas hoia aktiivne link nähtaval
+      var a = cur && row.querySelector('a[href="#' + cur + '"]');
+      if (a && row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -699,6 +756,235 @@ dialog.cv[open] { display: flex; flex-direction: column; }
       else fallback();
     });
   });
+
+  // elav võrk: diagramm ehitub kerimisel üles, seejärel liiguvad paketid
+  var NS = 'http://www.w3.org/2000/svg';
+  var PK = { req: '#4fd6e8', rep: '#5fd39a', node: '#2a3856' };
+  var SPEED = 0.24; // viewBox-ühikut millisekundis
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var topos = [];
+  function num(el, a) { return +el.getAttribute(a); }
+  function all(root, s) { return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  function byRole(r, i) { return '[data-r="' + r + '"]' + (i === undefined ? '' : '[data-i="' + i + '"]'); }
+  function mk(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function role(el, r, i) { el.setAttribute('data-r', r); if (i !== undefined) el.setAttribute('data-i', i); }
+  function ends(l) { return [[num(l, 'x1'), num(l, 'y1')], [num(l, 'x2'), num(l, 'y2')]]; }
+  function len(el) {
+    if (el.tagName === 'line') return Math.hypot(num(el, 'x2') - num(el, 'x1'), num(el, 'y2') - num(el, 'y1'));
+    return 2 * (num(el, 'width') + num(el, 'height'));
+  }
+
+  // laia diagrammi osad saavad rollid asukoha järgi
+  function tagWide(svg) {
+    var router = svg.querySelector('.t-router'), bus = svg.querySelector('.t-bus');
+    var rx = num(router, 'x'), ry = num(router, 'y'), rw = num(router, 'width');
+    var cx = rx + rw / 2, rb = ry + num(router, 'height'), busY = num(bus, 'y1');
+    var wires = all(svg, '.t-wire'), texts = all(svg, 'text'), ports = all(svg, '.t-port');
+    texts.forEach(function (t) {
+      var y = num(t, 'y');
+      if (y < ry) role(t, 'up'); else if (y < rb) role(t, 'rtext'); else if (y < busY) role(t, 'btext');
+    });
+    wires.forEach(function (w) {
+      if (num(w, 'y2') <= ry + .5) role(w, 'uplink'); else if (num(w, 'y1') === rb) role(w, 'trunk');
+    });
+    role(router, 'router');
+    // siin jagatakse ruuteri keskelt kaheks, et see joonistuks keskelt välja
+    [num(bus, 'x1'), num(bus, 'x2')].forEach(function (x) {
+      bus.parentNode.insertBefore(mk('line', { 'class': 't-bus', 'data-r': 'bus', x1: cx, y1: busY, x2: x, y2: busY }), bus);
+    });
+    bus.parentNode.removeChild(bus);
+    router.after(mk('circle', { 'class': 't-led', 'data-r': 'led', 'data-i': 'r', cx: rx + rw - 12, cy: ry + 11, r: 2.6 }));
+    all(svg, '.t-node').forEach(function (n, i) {
+      var x = num(n, 'x'), y = num(n, 'y'), w = num(n, 'width'), h = num(n, 'height'), nx = x + w / 2;
+      role(n, 'node', i);
+      wires.forEach(function (l) { if (Math.abs(num(l, 'x1') - nx) < .5 && num(l, 'y1') === busY) role(l, 'wire', i); });
+      ports.forEach(function (c) { if (Math.abs(num(c, 'cx') - nx) < .5) role(c, 'port', i); });
+      texts.forEach(function (t) { var ty = num(t, 'y'); if (ty > y && ty < y + h && Math.abs(num(t, 'x') - nx) < w / 2) role(t, 'ntext', i); });
+      n.after(mk('circle', { 'class': 't-led', 'data-r': 'led', 'data-i': i, cx: x + w - 10, cy: y + 10, r: 2.6 }));
+    });
+    mk('g', { 'class': 'pk-layer', 'aria-hidden': 'true' }, svg);
+  }
+
+  // loeb ainult rolle, nii et sobib iga märgistatud diagrammi jaoks
+  function readTopo(svg) {
+    var trunk = svg.querySelector(byRole('trunk'));
+    var head = trunk ? ends(trunk) : [ends(svg.querySelector(byRole('bus')))[0]];
+    var from = head[head.length - 1], far = 0, fig = svg.closest('figure');
+    var topo = {
+      svg: svg, fig: fig, status: fig.querySelector('.st'), anims: [], duration: 0, nodes: [],
+      routerLed: svg.querySelector(byRole('led', 'r')), layer: svg.querySelector('.pk-layer'),
+      packets: [], visible: false, started: false, running: false, next: 0, last: 0
+    };
+    all(svg, byRole('node')).forEach(function (rect) {
+      var i = rect.getAttribute('data-i'), wire = svg.querySelector(byRole('wire', i)), w = ends(wire);
+      var route = head.concat(w).filter(function (p, k, a) { return !k || p[0] !== a[k - 1][0] || p[1] !== a[k - 1][1]; });
+      var n = {
+        rect: rect, wire: wire, port: svg.querySelector(byRole('port', i)), texts: all(svg, byRole('ntext', i)),
+        led: svg.querySelector(byRole('led', i)), reach: Math.hypot(w[0][0] - from[0], w[0][1] - from[1]), route: route
+      };
+      far = Math.max(far, n.reach);
+      topo.nodes.push(n);
+    });
+    topo.nodes.forEach(function (n) { n.reach = far ? n.reach / far : 0; });
+    return topo;
+  }
+
+  // telefoni püstine diagramm, tehtud laia diagrammi tekstidest
+  function modelFromWide(svg) {
+    function txt(r, i) { return all(svg, byRole(r, i)).map(function (t) { return t.textContent; }); }
+    return {
+      up: txt('up')[0], router: txt('rtext'), bus: txt('btext')[0],
+      nodes: all(svg, byRole('node')).map(function (n, i) { return txt('ntext', i); })
+    };
+  }
+  function renderVertical(m, label) {
+    var n = m.nodes.length, last = 116 + (n - 1) * 68 + 28;
+    var svg = mk('svg', { 'class': 'topo-svg topo-svg--v', viewBox: '0 0 300 ' + (last + 28 + 12), role: 'img', 'aria-label': label });
+    function text(cls, x, y, anchor, s, r, i) { var t = mk('text', { 'class': cls, x: x, y: y, 'text-anchor': anchor }, svg); t.textContent = s; role(t, r, i); }
+    function el(tag, attrs, r, i) { var e = mk(tag, attrs, svg); role(e, r, i); return e; }
+    text('t-dim', 105, 14, 'middle', m.up, 'up');
+    el('line', { 'class': 't-wire', x1: 105, y1: 20, x2: 105, y2: 34 }, 'uplink');
+    el('rect', { 'class': 't-router', x: 20, y: 34, width: 170, height: 50, rx: 6 }, 'router');
+    el('circle', { 'class': 't-led', cx: 178, cy: 45, r: 2.6 }, 'led', 'r');
+    text('t-name', 105, 55, 'middle', m.router[0], 'rtext');
+    text('t-dim', 105, 73, 'middle', m.router[1], 'rtext');
+    el('line', { 'class': 't-bus', x1: 48, y1: 84, x2: 48, y2: last }, 'bus');
+    text('t-acc', 58, 102, 'start', m.bus, 'btext');
+    m.nodes.forEach(function (d, i) {
+      var y = 116 + i * 68, cy = y + 28;
+      el('line', { 'class': 't-wire', x1: 48, y1: cy, x2: 80, y2: cy }, 'wire', i);
+      el('circle', { 'class': 't-port', cx: 48, cy: cy, r: 3.5 }, 'port', i);
+      el('rect', { 'class': 't-node', x: 80, y: y, width: 210, height: 56, rx: 6 }, 'node', i);
+      el('circle', { 'class': 't-led', cx: 280, cy: y + 10, r: 2.6 }, 'led', i);
+      text('t-name', 92, cy - 4, 'start', d[0], 'ntext', i);
+      text('t-dim', 92, cy + 14, 'start', d[1], 'ntext', i);
+      text('t-acc', 280, cy - 4, 'end', d[2], 'ntext', i);
+    });
+    mk('g', { 'class': 'pk-layer', 'aria-hidden': 'true' }, svg);
+    return svg;
+  }
+
+  // ülesehitus; iga animatsioon hoiab algkaadrit, kuni see käivitub
+  function timeline(topo) {
+    var svg = topo.svg, A = [], busAt = 1240, busDur = 560, end = 0;
+    function add(el, kf, delay, dur) { if (el) A.push(el.animate(kf, { delay: delay, duration: dur, fill: 'both', easing: 'cubic-bezier(.3,.7,.2,1)' })); }
+    function draw(el, delay, dur, fillToo) {
+      if (!el) return;
+      var L = len(el);
+      el.style.strokeDasharray = L + ' ' + L;
+      add(el, fillToo
+        ? [{ strokeDashoffset: L, fillOpacity: 0, opacity: 0 }, { opacity: 1, offset: .04 }, { strokeDashoffset: 0, fillOpacity: 0, offset: .7 }, { strokeDashoffset: 0, fillOpacity: 1, opacity: 1 }]
+        : [{ strokeDashoffset: L, opacity: 0 }, { opacity: 1, offset: .04 }, { strokeDashoffset: 0, opacity: 1 }], delay, dur);
+    }
+    function fade(els, delay, dur) { els.forEach(function (e) { add(e, [{ opacity: 0 }, { opacity: 1 }], delay, dur || 320); }); }
+    function pop(el, delay) {
+      if (!el) return;
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+      add(el, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.6)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], delay, 260);
+    }
+    fade(all(svg, byRole('up')), 0); draw(svg.querySelector(byRole('uplink')), 120, 260);
+    draw(svg.querySelector(byRole('router')), 380, 620, true); fade(all(svg, byRole('rtext')), 760); fade([topo.routerLed], 980, 120);
+    draw(svg.querySelector(byRole('trunk')), 1000, 240);
+    all(svg, byRole('bus')).forEach(function (b) { draw(b, busAt, busDur); });
+    fade(all(svg, byRole('btext')), busAt + 300);
+    topo.nodes.forEach(function (n) {
+      var t = busAt + busDur * n.reach * .85;
+      pop(n.port, t); draw(n.wire, t + 120, 200); draw(n.rect, t + 300, 460, true);
+      fade(n.texts, t + 560); fade([n.led], t + 760, 120);
+      end = Math.max(end, t + 900);
+    });
+    A.forEach(function (a) { a.pause(); });
+    topo.anims = A; topo.duration = end;
+  }
+
+  function setStatus(topo, text, on) { topo.status.textContent = text; topo.status.classList.toggle('on', !!on); }
+  function clearPackets(topo) { topo.packets.forEach(function (p) { p.g.remove(); }); topo.packets = []; }
+
+  // alustatud ülesehitus jõuab lõpuni ka siis, kui diagramm vahepeal ekraanilt kaob
+  function start(topo) {
+    topo.started = true; topo.running = false;
+    clearTimeout(topo.timer); clearPackets(topo);
+    if (still) { topo.anims.forEach(function (a) { a.finish(); }); setStatus(topo, 'töötab', true); return; }
+    topo.anims.forEach(function (a) { a.currentTime = 0; a.play(); });
+    setStatus(topo, 'käivitub…');
+    topo.timer = setTimeout(function () { topo.running = true; topo.next = 0; setStatus(topo, 'töötab', true); }, topo.duration);
+  }
+
+  // paketid: päring ruuterist serverisse (tsüaan), vastus tagasi (roheline)
+  function spawn(topo, node, up) {
+    var col = up ? PK.rep : PK.req, pts = up ? node.route.slice().reverse() : node.route, segs = [], total = 0;
+    var g = mk('g', { 'class': 'pk', transform: 'translate(' + pts[0][0] + ' ' + pts[0][1] + ')' }, topo.layer);
+    mk('circle', { 'class': 'pk-halo', r: 7, fill: col }, g);
+    mk('circle', { r: 3, fill: col }, g);
+    for (var k = 1; k < pts.length; k++) { segs.push(Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); total += segs[k - 1]; }
+    topo.packets.push({ g: g, pts: pts, segs: segs, len: total, s: 0, node: node, up: up });
+  }
+  function blink(led, rect) {
+    led.animate([{ opacity: 1 }, { opacity: .15 }, { opacity: 1 }, { opacity: .15 }, { opacity: 1 }], { duration: 320 });
+    if (rect) rect.animate([{ stroke: PK.req }, { stroke: PK.node }], { duration: 700 });
+  }
+  function arrive(topo, p) {
+    if (p.up) { blink(topo.routerLed); return; }
+    blink(p.node.led, p.node.rect);
+    setTimeout(function () { if (topo.running) spawn(topo, p.node, true); }, 140);
+  }
+  function tick(now) {
+    topos.forEach(function (topo) {
+      var dt = Math.min(now - (topo.last || now), 50);
+      topo.last = now;
+      if (topo.running && topo.visible && now > topo.next && topo.packets.length < 4) {
+        spawn(topo, topo.nodes[Math.floor(Math.random() * topo.nodes.length)], false);
+        topo.next = now + 700 + Math.random() * 1100;
+      }
+      topo.packets = topo.packets.filter(function (p) {
+        p.s += dt * SPEED;
+        if (p.s >= p.len) { p.g.remove(); arrive(topo, p); return false; }
+        var s = p.s, i = 0;
+        while (s > p.segs[i]) { s -= p.segs[i]; i++; }
+        var a = p.pts[i], b = p.pts[i + 1], k = s / p.segs[i];
+        p.g.setAttribute('transform', 'translate(' + (a[0] + (b[0] - a[0]) * k) + ' ' + (a[1] + (b[1] - a[1]) * k) + ')');
+        return true;
+      });
+    });
+    requestAnimationFrame(tick);
+  }
+
+  if (window.IntersectionObserver && document.body.animate) {
+    document.querySelectorAll('.topo figcaption').forEach(function (c) {
+      var st = document.createElement('em');
+      st.className = 'st'; st.textContent = 'ootel';
+      c.appendChild(st);
+    });
+    // igal joonisel kaks diagrammi: lai ja telefoni püstine; näha on neist üks
+    document.querySelectorAll('.topo-svg').forEach(function (svg) {
+      tagWide(svg);
+      var v = renderVertical(modelFromWide(svg), svg.getAttribute('aria-label'));
+      svg.classList.add('topo-svg--w');
+      svg.after(v);
+      topos.push(readTopo(svg), readTopo(v));
+    });
+    topos.forEach(timeline);
+    if (still) topos.forEach(start);
+    else {
+      // näha: 45% diagrammist või pool ekraani kõrgusest (pikk diagramm madalal ekraanil)
+      var steps = [];
+      for (var k = 0; k <= 20; k++) steps.push(k / 20);
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var topo = topos.filter(function (t) { return t.svg === e.target; })[0];
+          topo.visible = e.isIntersecting && (e.intersectionRatio >= .45 || e.intersectionRect.height >= innerHeight / 2);
+          if (topo.visible && !topo.started) start(topo);
+        });
+      }, { threshold: steps });
+      topos.forEach(function (t) { io.observe(t.svg); });
+      requestAnimationFrame(tick);
+    }
+  }
 })();
 </script>
 </body>
